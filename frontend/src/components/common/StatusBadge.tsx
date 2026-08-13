@@ -11,24 +11,24 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({ value }) => {
   const getBadgeStyle = () => {
     const val = value.toUpperCase();
     
-    // Priority / Severity
-    if (val === 'CRITICAL') return 'bg-rose-500/20 text-rose-400 border-rose-500/40 animate-pulse';
-    if (val === 'HIGH') return 'bg-orange-500/20 text-orange-400 border-orange-500/40';
-    if (val === 'MEDIUM') return 'bg-amber-500/20 text-amber-400 border-amber-500/40';
-    if (val === 'LOW') return 'bg-emerald-500/20 text-emerald-400 border-emerald-500/40';
+    // Priority / Severity / Risk Level
+    if (val.includes('CRITICAL')) return 'bg-rose-500/20 text-rose-300 border-rose-500/50 font-extrabold shadow-sm shadow-rose-950 animate-pulse';
+    if (val.includes('HIGH')) return 'bg-rose-500/20 text-rose-400 border-rose-500/40 font-extrabold shadow-sm shadow-rose-950';
+    if (val.includes('MEDIUM')) return 'bg-amber-500/20 text-amber-300 border-amber-500/40 font-bold';
+    if (val.includes('LOW')) return 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30 font-bold';
 
     // Status
-    if (val === 'RESOLVED' || val === 'VERIFIED') return 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30';
-    if (val === 'IN_PROGRESS' || val === 'EN_ROUTE' || val === 'COLLECTING') return 'bg-sky-500/20 text-sky-400 border-sky-500/30';
-    if (val === 'ASSIGNED' || val === 'PRIORITIZED') return 'bg-indigo-500/20 text-indigo-400 border-indigo-500/30';
-    if (val === 'REPORTED' || val === 'PENDING') return 'bg-amber-500/20 text-amber-400 border-amber-500/30';
-    if (val === 'REJECTED' || val === 'FAILED') return 'bg-rose-500/20 text-rose-400 border-rose-500/30';
+    if (val === 'RESOLVED' || val === 'VERIFIED') return 'bg-emerald-500/20 text-emerald-400 border-emerald-500/40 font-extrabold shadow-sm shadow-emerald-950';
+    if (val === 'IN_PROGRESS' || val === 'EN_ROUTE' || val === 'COLLECTING') return 'bg-sky-500/20 text-sky-300 border-sky-500/40 font-extrabold shadow-sm shadow-sky-950';
+    if (val === 'ASSIGNED' || val === 'PRIORITIZED') return 'bg-teal-500/20 text-teal-300 border-teal-500/40 font-bold';
+    if (val === 'REPORTED' || val === 'PENDING') return 'bg-amber-500/20 text-amber-300 border-amber-500/40 font-bold';
+    if (val === 'REJECTED' || val === 'FAILED') return 'bg-rose-500/20 text-rose-300 border-rose-500/40 font-bold';
 
-    return 'bg-slate-700/50 text-slate-300 border-slate-600';
+    return 'bg-emerald-950/60 text-emerald-300 border-emerald-500/40 font-bold';
   };
 
   return (
-    <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-md border tracking-wide uppercase ${getBadgeStyle()}`}>
+    <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-bold rounded-md border tracking-wide uppercase ${getBadgeStyle()}`}>
       <span className="w-1.5 h-1.5 rounded-full bg-current"></span>
       {value.replace(/_/g, ' ')}
     </span>

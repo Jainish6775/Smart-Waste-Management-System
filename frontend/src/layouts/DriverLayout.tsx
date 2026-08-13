@@ -19,17 +19,20 @@ export default function DriverLayout() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex">
+    <div className="min-h-screen bg-[#030712] text-slate-100 flex cyber-grid-pattern selection:bg-emerald-500 selection:text-white">
       {/* Sidebar */}
-      <aside className="w-64 bg-slate-900 border-r border-slate-800 flex flex-col fixed h-full z-20 shadow-xl">
-        <div className="p-5 border-b border-slate-800 flex items-center justify-between">
+      <aside className="w-64 bg-[#0b0f19]/95 backdrop-blur-xl border-r border-slate-800/80 flex flex-col fixed h-full z-20 shadow-2xl">
+        <div className="p-5 border-b border-slate-800/80 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-400 flex items-center justify-center text-lg shadow-lg shadow-emerald-500/20">
+            <div className="w-9.5 h-9.5 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-400 flex items-center justify-center text-lg shadow-lg shadow-emerald-500/25 text-white transform hover:scale-105 transition-transform">
               🚛
             </div>
             <div>
-              <h1 className="text-lg font-bold text-white font-heading">NIRVANA</h1>
-              <p className="text-[10px] text-emerald-400 uppercase font-semibold tracking-wider">Driver Portal</p>
+              <h1 className="text-lg font-extrabold text-white font-heading tracking-tight">NIRVANA</h1>
+              <p className="text-[10px] text-emerald-400 uppercase font-bold tracking-wider flex items-center gap-1">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
+                Driver Operations
+              </p>
             </div>
           </div>
         </div>
@@ -40,10 +43,10 @@ export default function DriverLayout() {
               key={item.path}
               to={item.path}
               className={({ isActive }: { isActive: boolean }) =>
-                `flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all ${
+                `flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold transition-all duration-300 ${
                   isActive
-                    ? 'bg-emerald-600/20 text-emerald-400 border border-emerald-500/30 shadow-md shadow-emerald-950'
-                    : 'text-slate-400 hover:bg-slate-800 hover:text-slate-200'
+                    ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/40 shadow-lg shadow-emerald-950/60 translate-x-1'
+                    : 'text-slate-400 hover:bg-slate-900/80 hover:text-emerald-300 hover:translate-x-0.5'
                 }`
               }
             >
@@ -53,19 +56,19 @@ export default function DriverLayout() {
           ))}
         </nav>
 
-        <div className="p-4 border-t border-slate-800 bg-slate-900/60">
+        <div className="p-4 border-t border-slate-800/80 bg-[#030712]/80">
           <div className="flex items-center gap-3 mb-3">
-            <div className="w-9 h-9 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 flex items-center justify-center font-bold text-sm">
+            <div className="w-9 h-9 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 flex items-center justify-center font-bold text-sm shadow-sm shadow-emerald-950">
               {user?.name?.charAt(0) || 'D'}
             </div>
             <div className="truncate">
-              <div className="text-xs font-bold text-white truncate">{user?.name}</div>
-              <div className="text-[10px] text-emerald-400 font-mono">Driver Fleet #T101</div>
+              <div className="text-xs font-extrabold text-white truncate">{user?.name}</div>
+              <div className="text-[10px] text-emerald-400 font-mono font-bold">Driver Fleet #T101</div>
             </div>
           </div>
           <button
             onClick={handleLogout}
-            className="w-full text-center py-2 text-xs font-semibold text-rose-400 hover:text-rose-300 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 rounded-lg transition-colors"
+            className="w-full text-center py-2 text-xs font-bold text-rose-400 hover:text-rose-300 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 rounded-xl transition-all cursor-pointer hover:shadow-md hover:shadow-rose-950/40"
           >
             Sign Out
           </button>
@@ -73,7 +76,7 @@ export default function DriverLayout() {
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 ml-64 p-6 min-h-screen">
+      <main className="flex-1 ml-64 p-6 min-h-screen animate-fade-in">
         <Outlet />
       </main>
     </div>

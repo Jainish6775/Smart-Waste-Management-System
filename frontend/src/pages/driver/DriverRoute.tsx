@@ -112,7 +112,7 @@ export default function DriverRoute() {
           if (stop.priorityScore >= 90 || stop.priorityLevel === 'CRITICAL') color = '#f43f5e';
 
           const markerHtml = `
-            <div style="background-color: ${color}; color: white; width: 26px; height: 26px; border-radius: 50%; border: 3px solid white; font-weight: font-bold; font-size: 12px; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 10px rgba(0,0,0,0.5);">
+            <div style="background-color: ${color}; color: white; width: 26px; height: 26px; border-radius: 50%; border: 3px solid white; font-weight: bold; font-size: 12px; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 10px rgba(0,0,0,0.5);">
               ${stop.sequence}
             </div>
           `;
@@ -165,7 +165,7 @@ export default function DriverRoute() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Route Map */}
-        <div className="lg:col-span-2 glass-panel p-4 rounded-2xl border border-slate-800 space-y-4">
+        <div className="lg:col-span-2 glass-panel p-4 rounded-2xl border border-slate-800 space-y-4 shadow-xl">
           <div className="flex items-center justify-between px-2">
             <div className="flex items-center gap-2">
               <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
@@ -192,15 +192,15 @@ export default function DriverRoute() {
             </button>
           </div>
 
-          <div id="driver-route-map" className="w-full h-[420px] rounded-xl overflow-hidden border border-slate-800 bg-slate-900 z-10"></div>
+          <div id="driver-route-map" className="w-full h-[420px] rounded-xl overflow-hidden border border-slate-800 bg-[#030712] z-10"></div>
         </div>
 
         {/* Route Summary & Stop Sequence */}
         <div className="space-y-4">
-          <div className="glass-panel p-6 rounded-2xl border border-slate-800 space-y-4">
+          <div className="glass-panel p-6 rounded-2xl border border-slate-800 space-y-4 shadow-xl">
             <div className="flex items-center justify-between border-b border-slate-800 pb-3">
               <div>
-                <span className="text-xs text-slate-400 font-semibold">Active Route</span>
+                <span className="text-xs text-slate-400 font-bold">Active Route</span>
                 <div className="text-xl font-extrabold text-emerald-400 font-heading">
                   {route?.routeCode || 'R-5116'}
                 </div>
@@ -209,18 +209,18 @@ export default function DriverRoute() {
             </div>
 
             <div className="grid grid-cols-2 gap-3 text-xs">
-              <div className="p-3 rounded-xl bg-slate-900/80 border border-slate-800">
-                <span className="text-slate-400 font-semibold block mb-0.5">Est. Distance</span>
+              <div className="p-3 rounded-xl bg-[#030712]/80 border border-slate-800">
+                <span className="text-slate-400 font-bold block mb-0.5">Est. Distance</span>
                 <span className="text-sm font-extrabold text-white font-mono">{route?.totalDistanceKm || 6.8} km</span>
               </div>
-              <div className="p-3 rounded-xl bg-slate-900/80 border border-slate-800">
-                <span className="text-slate-400 font-semibold block mb-0.5">Est. Duration</span>
+              <div className="p-3 rounded-xl bg-[#030712]/80 border border-slate-800">
+                <span className="text-slate-400 font-bold block mb-0.5">Est. Duration</span>
                 <span className="text-sm font-extrabold text-white font-mono">{route?.estimatedDurationMinutes || 28} mins</span>
               </div>
             </div>
 
-            <div className="p-3 rounded-xl bg-slate-900/80 border border-slate-800 text-xs space-y-1.5">
-              <div className="flex justify-between text-slate-300 font-semibold">
+            <div className="p-3 rounded-xl bg-[#030712]/80 border border-slate-800 text-xs space-y-1.5">
+              <div className="flex justify-between text-slate-300 font-bold">
                 <span>Vehicle Load Capacity</span>
                 <span className="font-mono text-emerald-400">2,400 / 5,000 kg (48%)</span>
               </div>
@@ -239,20 +239,20 @@ export default function DriverRoute() {
 
           {/* Next Stop Card */}
           {route?.stops && route.stops.length > 0 && (
-            <div className="glass-panel p-5 rounded-2xl border border-rose-500/30 bg-rose-950/20 space-y-3">
+            <div className="glass-panel p-5 rounded-2xl border border-rose-500/30 bg-rose-950/20 space-y-3 shadow-xl">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-rose-400 uppercase tracking-wider">
+                <span className="text-xs font-extrabold text-rose-400 uppercase tracking-wider">
                   🚨 NEXT PRIORITY STOP (#1)
                 </span>
                 <StatusBadge value={route.stops[0].priorityLevel || 'CRITICAL'} type="priority" />
               </div>
 
               <div className="text-base font-extrabold text-white">{route.stops[0].incidentId}</div>
-              <div className="text-xs text-slate-300">📍 {route.stops[0].address}</div>
+              <div className="text-xs text-slate-300 font-medium">📍 {route.stops[0].address}</div>
 
               <Link
                 to={`/driver/incident/${route.stops[0].incidentId}`}
-                className="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs transition-all text-center block"
+                className="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs transition-all text-center block shadow-md shadow-rose-950"
               >
                 Start Collection & Upload Photos →
               </Link>

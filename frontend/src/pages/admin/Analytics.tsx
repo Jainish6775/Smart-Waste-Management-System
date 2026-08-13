@@ -1,133 +1,89 @@
-import { useEffect, useState } from 'react';
 import { HeaderBar } from '../../components/common/HeaderBar';
 import { KPICard } from '../../components/common/KPICard';
-import api from '../../services/api';
 
 export default function Analytics() {
-  const [data, setData] = useState<any>({
-    activeComplaints: 5,
-    criticalIncidents: 2,
-    predictedHotspots: 3,
-    activeVehicles: 3,
-    averageResponseTime: 2.4,
-    resolutionRate: 94.2,
-    totalIncidents: 12847,
-    resolvedCount: 12100,
-  });
+  const categories = [
+    { cat: 'Overflowing Bins', pct: 45, color: 'bg-emerald-500' },
+    { cat: 'Roadside Dumping', pct: 30, color: 'bg-teal-400' },
+    { cat: 'Plastic Accumulation', pct: 15, color: 'bg-amber-400' },
+    { cat: 'Waste Burning', pct: 10, color: 'bg-rose-400' },
+  ];
 
-  useEffect(() => {
-    fetchAnalytics();
-  }, []);
-
-  const fetchAnalytics = async () => {
-    try {
-      const response = await api.get('/analytics/dashboard');
-      if (response.data?.data) {
-        setData(response.data.data);
-      }
-    } catch (err) {
-      console.error('Could not fetch analytics', err);
-    }
-  };
-
-  const wards = [
-    { rank: 1, name: 'Market Square Ward 1', riskScore: 91, status: 'HIGH RISK', totalComplaints: 142 },
-    { rank: 2, name: 'Industrial Ward 7', riskScore: 78, status: 'HIGH RISK', totalComplaints: 98 },
-    { rank: 3, name: 'Station Square Ward 3', riskScore: 64, status: 'MEDIUM RISK', totalComplaints: 64 },
+  const slaItems = [
+    { label: 'Critical (>90 Priority)', time: '1.2 hrs', status: 'Optimal', color: 'text-emerald-400', bg: 'bg-emerald-500/10', border: 'border-emerald-500/30' },
+    { label: 'High Priority (70–89)', time: '2.8 hrs', status: 'Optimal', color: 'text-emerald-400', bg: 'bg-emerald-500/10', border: 'border-emerald-500/30' },
+    { label: 'Medium Priority (40–69)', time: '5.4 hrs', status: 'Normal', color: 'text-amber-400', bg: 'bg-amber-500/10', border: 'border-amber-500/30' },
+    { label: 'Low Priority (<40)', time: '12.0 hrs', status: 'Normal', color: 'text-slate-400', bg: 'bg-slate-500/10', border: 'border-slate-500/30' },
   ];
 
   return (
     <div className="space-y-6">
-      <HeaderBar
-        title="Municipal Analytics & Cleanliness SLA"
-        subtitle="Real-time aggregation metrics, citywide SLA compliance, ward cleanliness rankings & vision verification rates"
-      />
+      <div className="animate-fade-up">
+        <HeaderBar
+          title="Municipal Analytics & Intelligence"
+          subtitle="Performance metrics, AI accuracy trends & waste reduction insights"
+        />
+      </div>
 
-      {/* Top KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <KPICard title="Citywide Resolution Rate" value={`${data.resolutionRate || 94.2}%`} change="+3.1%" isPositive icon="🎯" subtitle="Vision Verified" accentColor="emerald" />
-        <KPICard title="Avg SLA Response Time" value={`${data.averageResponseTime || 2.4} hrs`} change="-24%" isPositive icon="⚡" subtitle="Dispatch to Clean" accentColor="purple" />
-        <KPICard title="Total Resolved Tickets" value={data.resolvedCount || 12100} change="+14.2%" isPositive icon="✅" subtitle="Cumulative" accentColor="indigo" />
-        <KPICard title="Active Monitored Fleet" value={data.activeVehicles || 3} icon="🚛" subtitle="GPS Connected" accentColor="sky" />
+      <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
+        {[
+          { title: 'Total Complaints', value: '12,847', change: '12.4%', isPositive: true, icon: '📋', accentColor: 'emerald' as const },
+          { title: 'AI Vision Accuracy', value: '94.2%', change: '2.1%', isPositive: true, icon: '🤖', accentColor: 'indigo' as const },
+          { title: 'Fuel Saved (VRP)', value: '1,840 L', change: '18.5%', isPositive: true, icon: '⛽', accentColor: 'amber' as const },
+          { title: 'CO2 Reduction', value: '4.2 Tons', change: '15%', isPositive: true, icon: '🌱', accentColor: 'emerald' as const },
+        ].map((kpi, idx) => (
+          <div key={kpi.title} className={`animate-fade-up stagger-${idx + 1}`}>
+            <KPICard {...kpi} />
+          </div>
+        ))}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Ward Cleanliness Ranking */}
-        <div className="glass-panel p-6 rounded-2xl border border-slate-800 space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="text-sm font-bold text-white font-heading">City Ward Risk & Cleanliness Ranking</h3>
-            <span className="text-xs text-slate-400 font-mono">XGBoost Monitored</span>
-          </div>
-
-          <div className="space-y-3">
-            {wards.map((w) => (
-              <div
-                key={w.rank}
-                className="p-4 rounded-xl bg-slate-900/80 border border-slate-800 flex items-center justify-between gap-4"
-              >
-                <div className="flex items-center gap-3">
-                  <span className="w-7 h-7 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 font-extrabold font-heading text-xs flex items-center justify-center">
-                    #{w.rank}
-                  </span>
-                  <div>
-                    <span className="text-xs font-bold text-white block">{w.name}</span>
-                    <span className="text-[11px] text-slate-400 font-mono">{w.totalComplaints} total complaints processed</span>
-                  </div>
+        {/* Complaint Trends with Animated Progress Bars */}
+        <div className="animate-slide-left stagger-3 glass-panel rounded-2xl p-6 border border-slate-800 space-y-4 shadow-xl">
+          <h3 className="text-sm font-bold text-white font-heading flex items-center gap-2">
+            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            Complaint Trends by Category
+          </h3>
+          <div className="space-y-4 text-xs">
+            {categories.map((item, idx) => (
+              <div key={item.cat} className={`space-y-1.5 animate-fade-up stagger-${idx + 2}`}>
+                <div className="flex justify-between font-semibold text-slate-300">
+                  <span className="hover:text-white transition-colors">{item.cat}</span>
+                  <span className="font-mono text-emerald-400 font-extrabold">{item.pct}%</span>
                 </div>
-
-                <div className="text-right">
-                  <span className="text-sm font-extrabold text-emerald-400 font-heading block">{w.riskScore}/100</span>
-                  <span className="text-[10px] text-rose-400 font-bold uppercase tracking-wider">{w.status}</span>
+                <div className="w-full h-2.5 rounded-full bg-[#030712] overflow-hidden border border-slate-800/50">
+                  <div
+                    className={`h-full ${item.color} rounded-full animate-progress shadow-sm`}
+                    style={{ width: `${item.pct}%` }}
+                  ></div>
                 </div>
               </div>
             ))}
           </div>
         </div>
 
-        {/* Waste Category Breakdown */}
-        <div className="glass-panel p-6 rounded-2xl border border-slate-800 space-y-4">
-          <h3 className="text-sm font-bold text-white font-heading">AI Detected Waste Distribution</h3>
-
+        {/* SLA Resolution Time with Interactive Row Hover */}
+        <div className="animate-slide-right stagger-4 glass-panel rounded-2xl p-6 border border-slate-800 space-y-4 shadow-xl">
+          <h3 className="text-sm font-bold text-white font-heading flex items-center gap-2">
+            <span className="w-2 h-2 rounded-full bg-sky-400 animate-pulse"></span>
+            SLA Resolution Time Breakdown
+          </h3>
           <div className="space-y-3 text-xs">
-            <div>
-              <div className="flex justify-between text-slate-300 font-semibold mb-1">
-                <span>Overflowing Bin Spill</span>
-                <span className="font-mono text-emerald-400">42%</span>
+            {slaItems.map((sla, idx) => (
+              <div
+                key={sla.label}
+                className={`animate-fade-up stagger-${idx + 3} interactive-row p-4 rounded-xl bg-[#030712]/80 border border-slate-800 flex justify-between items-center cursor-default`}
+              >
+                <span className="font-bold text-slate-300">{sla.label}</span>
+                <div className="text-right flex items-center gap-3">
+                  <span className={`text-[10px] uppercase font-bold px-2 py-0.5 rounded border ${sla.bg} ${sla.color} ${sla.border}`}>
+                    {sla.status}
+                  </span>
+                  <span className="font-mono font-extrabold text-emerald-400 text-base">{sla.time}</span>
+                </div>
               </div>
-              <div className="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
-                <div className="h-full bg-emerald-500 rounded-full" style={{ width: '42%' }}></div>
-              </div>
-            </div>
-
-            <div>
-              <div className="flex justify-between text-slate-300 font-semibold mb-1">
-                <span>Roadside Illegal Dumping</span>
-                <span className="font-mono text-amber-400">28%</span>
-              </div>
-              <div className="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
-                <div className="h-full bg-amber-500 rounded-full" style={{ width: '28%' }}></div>
-              </div>
-            </div>
-
-            <div>
-              <div className="flex justify-between text-slate-300 font-semibold mb-1">
-                <span>Plastic & Packaging Pile</span>
-                <span className="font-mono text-sky-400">18%</span>
-              </div>
-              <div className="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
-                <div className="h-full bg-sky-500 rounded-full" style={{ width: '18%' }}></div>
-              </div>
-            </div>
-
-            <div>
-              <div className="flex justify-between text-slate-300 font-semibold mb-1">
-                <span>Waste Burning Hazards</span>
-                <span className="font-mono text-rose-400">12%</span>
-              </div>
-              <div className="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
-                <div className="h-full bg-rose-500 rounded-full" style={{ width: '12%' }}></div>
-              </div>
-            </div>
+            ))}
           </div>
         </div>
       </div>

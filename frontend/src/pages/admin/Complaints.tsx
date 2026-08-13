@@ -1,15 +1,15 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { HeaderBar } from '../../components/common/HeaderBar';
 import { StatusBadge } from '../../components/common/StatusBadge';
 import { DataTable } from '../../components/common/DataTable';
+import { Link } from 'react-router-dom';
 import api from '../../services/api';
 import type { Complaint } from '../../types';
 
 export default function Complaints() {
   const [incidents, setIncidents] = useState<Complaint[]>([]);
   const [loading, setLoading] = useState(true);
-  const [statusFilter, setStatusFilter] = useState('ALL');
+  const [filterCategory, setFilterCategory] = useState<string>('ALL');
 
   useEffect(() => {
     fetchIncidents();
@@ -23,13 +23,13 @@ export default function Complaints() {
       setIncidents(list);
     } catch (err) {
       console.error('Could not fetch incidents', err);
-      // Fallback list
+      // Fallback demo list
       setIncidents([
         {
           id: '1',
           incidentId: 'INC-1026',
           userId: 'citizen@nirvana.demo',
-          description: 'Severe roadside dumping & waste burning near Ward 7',
+          description: 'Severe roadside dumping & waste burning near Ward 7 Main Gate',
           wasteCategory: 'WASTE_BURNING',
           wasteType: 'waste_burning',
           severity: 'CRITICAL',
@@ -64,7 +64,7 @@ export default function Complaints() {
           id: '3',
           incidentId: 'INC-1025',
           userId: 'citizen@nirvana.demo',
-          description: 'Roadside dumping near station exit',
+          description: 'Roadside dumping pile near station exit',
           wasteCategory: 'ROADSIDE_DUMPING',
           wasteType: 'roadside_dumping',
           severity: 'HIGH',
@@ -78,34 +78,40 @@ export default function Complaints() {
           assignedVehicleId: 'T102',
           createdAt: new Date(Date.now() - 7200000).toISOString(),
         },
+        {
+          id: '4',
+          incidentId: 'INC-982',
+          userId: 'citizen@nirvana.demo',
+          description: 'Plastic waste pile near park entrance',
+          wasteCategory: 'PLASTIC_WASTE',
+          wasteType: 'plastic_waste',
+          severity: 'MEDIUM',
+          overflowLevel: 0.55,
+          priorityScore: 48,
+          priorityLevel: 'MEDIUM',
+          location: { type: 'Point', coordinates: [72.5900, 23.0400] },
+          address: 'Sector 12 Avenue',
+          imageUrl: '/uploads/placeholder.jpg',
+          status: 'RESOLVED',
+          createdAt: new Date(Date.now() - 86400000).toISOString(),
+        },
       ]);
     } finally {
       setLoading(false);
     }
   };
 
-  const assignVehicleToIncident = async (incidentId: string, vehicleCode: string) => {
-    try {
-      await api.post(`/incidents/${incidentId}/assign`, { vehicleId: vehicleCode });
-      fetchIncidents();
-    } catch (err) {
-      console.error('Assign vehicle failed', err);
-    }
-  };
-
-  const filtered = statusFilter === 'ALL'
+  const filteredIncidents = filterCategory === 'ALL'
     ? incidents
-    : incidents.filter((i) => i.status === statusFilter);
+    : incidents.filter((i) => (i.wasteCategory || i.wasteType) === filterCategory);
 
   const columns = [
     {
       header: 'Incident ID',
       accessor: (row: Complaint) => (
         <div>
-          <span className="font-mono font-bold text-emerald-400 font-heading">{row.incidentId}</span>
-          <span className="text-[11px] text-slate-400 block font-mono">
-            {new Date(row.createdAt).toLocaleDateString()}
-          </span>
+          <span className="font-mono font-extrabold text-emerald-400 font-heading">{row.incidentId}</span>
+          <span className="text-[11px] text-slate-400 block font-mono">{new Date(row.createdAt).toLocaleDateString()}</span>
         </div>
       ),
     },
@@ -127,31 +133,8 @@ export default function Complaints() {
       accessor: (row: Complaint) => (
         <div className="flex items-center gap-2">
           <StatusBadge value={row.priorityLevel || (row.priorityScore >= 90 ? 'CRITICAL' : 'HIGH')} type="priority" />
-          <span className="font-mono font-bold text-emerald-400 text-sm font-heading">{row.priorityScore}/100</span>
+          <span className="font-mono font-extrabold text-emerald-400 text-sm font-heading">{row.priorityScore}/100</span>
         </div>
-      ),
-    },
-    {
-      header: 'Assigned Vehicle',
-      accessor: (row: Complaint) => (
-        row.assignedVehicleId ? (
-          <span className="font-mono font-bold text-sky-400 text-xs bg-sky-950/60 px-2 py-1 rounded border border-sky-500/30">
-            🚛 {row.assignedVehicleId}
-          </span>
-        ) : (
-          <select
-            defaultValue=""
-            onChange={(e) => {
-              if (e.target.value) assignVehicleToIncident(row.incidentId, e.target.value);
-            }}
-            className="px-2 py-1 rounded bg-slate-900 border border-slate-700 text-xs text-slate-300 focus:outline-none"
-          >
-            <option value="" disabled>+ Assign Vehicle</option>
-            <option value="T101">Truck T101 (Compactor)</option>
-            <option value="T102">Truck T102 (Compactor)</option>
-            <option value="T103">Truck T103 (Heavy)</option>
-          </select>
-        )
       ),
     },
     {
@@ -163,7 +146,7 @@ export default function Complaints() {
       accessor: (row: Complaint) => (
         <Link
           to={`/admin/complaints/${row.incidentId}`}
-          className="px-3 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-400 border border-emerald-500/30 text-xs font-bold transition-all"
+          className="px-3 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-400 border border-emerald-500/40 text-xs font-bold transition-all"
         >
           Inspect →
         </Link>
@@ -174,39 +157,37 @@ export default function Complaints() {
   return (
     <div className="space-y-6">
       <HeaderBar
-        title="Master Incident Management Queue"
-        subtitle="Filter, inspect, assign fleet collection vehicles & verify citizen resolution reports"
+        title="Municipal Waste Complaints Management"
+        subtitle="Live incident list from MongoDB — auto-prioritized by AI severity, overflow level & hotspot predictions"
       />
 
-      {/* Filter Tabs */}
-      <div className="flex flex-wrap items-center justify-between gap-4 glass-panel p-4 rounded-xl border border-slate-800">
-        <div className="flex flex-wrap items-center gap-2">
-          {['ALL', 'REPORTED', 'ASSIGNED', 'RESOLVED', 'CLOSED'].map((st) => (
-            <button
-              key={st}
-              onClick={() => setStatusFilter(st)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
-                statusFilter === st
-                  ? 'bg-emerald-500 text-slate-950 shadow-md shadow-emerald-950/40'
-                  : 'bg-slate-900 hover:bg-slate-800 text-slate-400 border border-slate-800'
-              }`}
-            >
-              {st}
-            </button>
-          ))}
-        </div>
-
-        <div className="text-xs text-slate-400 font-semibold">
-          Total Incidents: <span className="text-white font-mono">{filtered.length}</span>
-        </div>
+      {/* Category Filter Pills */}
+      <div className="flex flex-wrap items-center gap-2 glass-panel p-4 rounded-xl border border-slate-800 shadow-xl">
+        <span className="text-xs font-bold text-slate-400 mr-2 uppercase tracking-wider">Filter Category:</span>
+        {['ALL', 'OVERFLOWING_BIN', 'ROADSIDE_DUMPING', 'WASTE_BURNING', 'PLASTIC_WASTE'].map((cat) => (
+          <button
+            key={cat}
+            onClick={() => setFilterCategory(cat)}
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+              filterCategory === cat
+                ? 'bg-emerald-500 text-slate-950 shadow-md shadow-emerald-950/40'
+                : 'bg-[#030712] hover:bg-slate-900 text-slate-400 border border-slate-800'
+            }`}
+          >
+            {cat.replace(/_/g, ' ')}
+          </button>
+        ))}
       </div>
 
-      {/* Incident Data Table */}
-      <div className="glass-panel p-6 rounded-2xl border border-slate-800 space-y-4">
+      <div className="glass-panel rounded-2xl p-6 border border-slate-800 space-y-4 shadow-xl">
+        <div className="flex items-center justify-between">
+          <h2 className="text-lg font-bold text-white font-heading">Total Complaints ({filteredIncidents.length})</h2>
+        </div>
+
         {loading ? (
-          <div className="text-center py-8 text-slate-400 text-xs font-semibold">Loading incidents from MongoDB...</div>
+          <div className="text-center py-8 text-slate-400 text-xs font-semibold">Loading complaint database...</div>
         ) : (
-          <DataTable data={filtered} columns={columns} emptyMessage="No complaints match current filter." />
+          <DataTable data={filteredIncidents} columns={columns} emptyMessage="No complaints match selected category." />
         )}
       </div>
     </div>

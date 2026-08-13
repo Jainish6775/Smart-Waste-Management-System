@@ -45,10 +45,10 @@ export const DemoControlBar: React.FC = () => {
   };
 
   return (
-    <div className="sticky top-16 z-40 bg-slate-900/90 backdrop-blur-md border-b border-emerald-500/30 py-2.5 px-4 mb-6 rounded-xl flex flex-wrap items-center justify-between gap-3 shadow-lg">
+    <div className="sticky top-16 z-40 bg-[#0b0f19]/95 backdrop-blur-md border border-emerald-500/30 py-2.5 px-4 mb-6 rounded-xl flex flex-wrap items-center justify-between gap-3 shadow-lg">
       <div className="flex items-center gap-2">
         <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
-        <span className="text-xs font-bold text-emerald-400 font-heading uppercase tracking-wider">
+        <span className="text-xs font-extrabold text-emerald-400 font-heading uppercase tracking-wider">
           SIH 2026 Judge Demo Controls
         </span>
         <span className="demo-badge text-[10px]">LIVE CONNECTED</span>
@@ -81,7 +81,7 @@ export const DemoControlBar: React.FC = () => {
       </div>
 
       {message && (
-        <div className="w-full text-xs font-semibold text-emerald-400 bg-emerald-950/60 border border-emerald-500/30 px-3 py-1.5 rounded-lg text-center animate-fade-in">
+        <div className="w-full text-xs font-bold text-emerald-300 bg-emerald-950/60 border border-emerald-500/40 px-3 py-1.5 rounded-lg text-center animate-fade-in">
           {message}
         </div>
       )}

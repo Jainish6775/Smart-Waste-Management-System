@@ -19,10 +19,28 @@ export default function ReportWaste() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<Incident | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [isDragOver, setIsDragOver] = useState(false);
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
       const file = e.target.files[0];
+      setImageFile(file);
+      setImagePreview(URL.createObjectURL(file));
+    }
+  };
+
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragOver(true);
+  };
+
+  const handleDragLeave = () => setIsDragOver(false);
+
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragOver(false);
+    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+      const file = e.dataTransfer.files[0];
       setImageFile(file);
       setImagePreview(URL.createObjectURL(file));
     }
@@ -60,7 +78,6 @@ export default function ReportWaste() {
       }
 
       const response = await api.post('/incidents', formData);
-
       setResult(response.data.data);
     } catch (err: any) {
       setError(err.response?.data?.error || err.response?.data?.message || err.message || 'Failed to submit report. Please try again.');
@@ -71,21 +88,26 @@ export default function ReportWaste() {
 
   return (
     <div className="space-y-6 max-w-4xl mx-auto">
-      <HeaderBar
-        title="Report Waste Incident"
-        subtitle="Upload a waste photo with GPS location — AI instantly analyzes severity and assigns collection priority"
-      />
+      <div className="animate-fade-up">
+        <HeaderBar
+          title="Report Waste Incident"
+          subtitle="Upload a waste photo with GPS location — AI instantly analyzes severity and assigns collection priority"
+        />
+      </div>
 
       {result ? (
-        /* AI Result Card */
-        <div className="glass-panel p-8 rounded-2xl border border-emerald-500/40 bg-gradient-to-b from-emerald-950/30 to-slate-900 space-y-6">
+        /* AI Result Card with Scale-In Entrance */
+        <div className="animate-scale-in glass-panel p-8 rounded-2xl border border-emerald-500/40 bg-gradient-to-b from-emerald-950/30 to-[#0b0f19] space-y-6 shadow-2xl">
           <div className="flex items-center justify-between border-b border-slate-800 pb-4">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-2xl">
+              <div className="w-12 h-12 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-2xl animate-float">
                 🤖
               </div>
               <div>
-                <span className="text-xs font-bold text-emerald-400 uppercase tracking-wider">AI ANALYSIS RESULT</span>
+                <span className="text-xs font-bold text-emerald-400 uppercase tracking-wider flex items-center gap-1.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
+                  AI ANALYSIS COMPLETE
+                </span>
                 <h2 className="text-2xl font-extrabold text-white font-heading">Incident {result.incidentId} Created</h2>
               </div>
             </div>
@@ -93,43 +115,50 @@ export default function ReportWaste() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="p-4 rounded-xl bg-slate-900/80 border border-slate-800">
-              <span className="text-xs text-slate-400 font-semibold">Waste Category</span>
-              <div className="text-lg font-bold text-white mt-1 capitalize">{result.wasteType?.replace(/_/g, ' ')}</div>
-            </div>
-
-            <div className="p-4 rounded-xl bg-slate-900/80 border border-slate-800">
-              <span className="text-xs text-slate-400 font-semibold">AI Severity & Overflow</span>
-              <div className="flex items-center gap-2 mt-1">
-                <StatusBadge value={result.severity || 'HIGH'} type="priority" />
-                <span className="text-sm font-mono text-emerald-400 font-bold">{Math.round((result.overflowLevel || 0.88) * 100)}%</span>
+            {[
+              {
+                label: 'Waste Category',
+                content: <div className="text-lg font-bold text-white mt-1 capitalize">{result.wasteType?.replace(/_/g, ' ')}</div>,
+              },
+              {
+                label: 'AI Severity & Overflow',
+                content: (
+                  <div className="flex items-center gap-2 mt-1">
+                    <StatusBadge value={result.severity || 'HIGH'} type="priority" />
+                    <span className="text-sm font-mono text-emerald-400 font-bold">{Math.round((result.overflowLevel || 0.88) * 100)}%</span>
+                  </div>
+                ),
+              },
+              {
+                label: 'Priority Score',
+                content: <div className="text-2xl font-extrabold text-emerald-400 mt-1 font-heading animate-counter">{result.priorityScore} / 100</div>,
+              },
+            ].map((item, idx) => (
+              <div key={item.label} className={`animate-fade-up stagger-${idx + 1} p-4 rounded-xl bg-[#030712]/80 border border-slate-800 hover:border-emerald-500/30 transition-colors`}>
+                <span className="text-xs text-slate-400 font-semibold">{item.label}</span>
+                {item.content}
               </div>
-            </div>
-
-            <div className="p-4 rounded-xl bg-slate-900/80 border border-slate-800">
-              <span className="text-xs text-slate-400 font-semibold">Priority Score</span>
-              <div className="text-2xl font-extrabold text-emerald-400 mt-1 font-heading">{result.priorityScore} / 100</div>
-            </div>
+            ))}
           </div>
 
           {/* Explainable Priority Reasons */}
-          <div className="p-4 rounded-xl bg-slate-900/90 border border-slate-800 space-y-2">
+          <div className="animate-fade-up stagger-4 p-4 rounded-xl bg-[#030712]/90 border border-slate-800 space-y-2">
             <span className="text-xs font-bold text-slate-300 uppercase tracking-wider block">
               💡 Explainable AI Priority Factors:
             </span>
-            <ul className="space-y-1 text-xs text-slate-300">
+            <ul className="space-y-1.5 text-xs text-slate-300">
               {result.priorityReasons?.map((reason: string, idx: number) => (
-                <li key={idx} className="flex items-center gap-2">
-                  <span className="text-emerald-400">✓</span>
+                <li key={idx} className={`flex items-center gap-2 animate-slide-left stagger-${idx + 3}`}>
+                  <span className="text-emerald-400 font-bold">✓</span>
                   <span>{reason}</span>
                 </li>
-              )) || <li>Standard report priority assigned</li>}
+              )) || <li className="animate-slide-left stagger-3">Standard report priority assigned</li>}
             </ul>
           </div>
 
           {result.duplicateClusterId && (
-            <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs flex items-center justify-between">
-              <span className="font-semibold">🔗 Duplicate Report Clustered</span>
+            <div className="animate-fade-up stagger-5 p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs flex items-center justify-between font-bold">
+              <span>🔗 Duplicate Report Clustered</span>
               <span className="font-mono bg-amber-500/20 px-2.5 py-1 rounded border border-amber-500/40">
                 Cluster {result.duplicateClusterId}
               </span>
@@ -139,49 +168,61 @@ export default function ReportWaste() {
           <div className="flex justify-end gap-3 pt-4 border-t border-slate-800">
             <button
               onClick={() => setResult(null)}
-              className="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold border border-slate-700 transition-colors"
+              className="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold border border-slate-700 transition-all hover:scale-105 cursor-pointer"
             >
               Report Another Issue
             </button>
             <button
               onClick={() => navigate('/citizen/dashboard')}
-              className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 text-white text-xs font-bold shadow-md shadow-emerald-950 transition-all"
+              className="btn-emerald-glow px-6 py-2.5 rounded-xl text-white text-xs font-bold cursor-pointer"
             >
               Go to Dashboard →
             </button>
           </div>
         </div>
       ) : (
-        /* Report Form */
-        <form onSubmit={handleSubmit} className="glass-panel p-8 rounded-2xl border border-slate-800 space-y-6">
+        /* Report Form with Interactive Upload Zone */
+        <form onSubmit={handleSubmit} className="animate-fade-up stagger-1 glass-panel p-8 rounded-2xl border border-slate-800 space-y-6 shadow-2xl">
           {error && (
-            <div className="p-4 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs font-semibold">
+            <div className="animate-scale-in p-4 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs font-semibold flex items-center gap-2">
+              <span>⚠️</span>
               {error}
             </div>
           )}
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {/* Image Upload Box */}
-            <div>
+            {/* Interactive Image Upload Zone with Drag Glow */}
+            <div className="animate-slide-left stagger-2">
               <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">
                 Upload Waste Photo
               </label>
-              <div className="border-2 border-dashed border-slate-700 hover:border-emerald-500/50 rounded-2xl p-4 text-center bg-slate-900/60 transition-colors relative min-h-[220px] flex flex-col items-center justify-center">
+              <div
+                onDragOver={handleDragOver}
+                onDragLeave={handleDragLeave}
+                onDrop={handleDrop}
+                className={`border-2 border-dashed rounded-2xl p-4 text-center bg-[#030712]/60 transition-all duration-300 relative min-h-[220px] flex flex-col items-center justify-center ${
+                  isDragOver
+                    ? 'border-emerald-400 bg-emerald-500/10 scale-[1.02] shadow-lg shadow-emerald-950/40'
+                    : 'border-slate-700 hover:border-emerald-500/50'
+                }`}
+              >
                 {imagePreview ? (
-                  <div className="relative w-full h-48 rounded-xl overflow-hidden">
+                  <div className="relative w-full h-48 rounded-xl overflow-hidden border border-slate-700 animate-scale-in">
                     <img src={imagePreview} alt="Preview" className="w-full h-full object-cover" />
                     <button
                       type="button"
                       onClick={() => { setImageFile(null); setImagePreview(null); }}
-                      className="absolute top-2 right-2 bg-slate-900/80 text-white w-7 h-7 rounded-full text-xs font-bold flex items-center justify-center border border-slate-700"
+                      className="absolute top-2 right-2 bg-slate-900/90 text-white w-8 h-8 rounded-full text-xs font-bold flex items-center justify-center border border-slate-700 cursor-pointer hover:bg-rose-500/80 hover:border-rose-500 transition-colors hover:scale-110"
                     >
                       ✕
                     </button>
                   </div>
                 ) : (
-                  <div>
-                    <span className="text-4xl block mb-2">📷</span>
-                    <span className="text-xs font-bold text-white block mb-1">Click to Upload or Drag Photo</span>
+                  <div className="space-y-2">
+                    <span className={`text-5xl block transition-transform duration-300 ${isDragOver ? 'scale-125 animate-float' : ''}`}>📷</span>
+                    <span className="text-xs font-bold text-white block">
+                      {isDragOver ? 'Drop Photo Here!' : 'Click to Upload or Drag Photo'}
+                    </span>
                     <span className="text-[11px] text-slate-400">JPG, PNG up to 10MB</span>
                     <input
                       type="file"
@@ -194,8 +235,8 @@ export default function ReportWaste() {
               </div>
             </div>
 
-            {/* Form Fields */}
-            <div className="space-y-4">
+            {/* Form Fields with Staggered Entrances */}
+            <div className="space-y-4 animate-slide-right stagger-3">
               <div>
                 <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
                   Waste Category
@@ -203,7 +244,7 @@ export default function ReportWaste() {
                 <select
                   value={wasteCategory}
                   onChange={(e) => setWasteCategory(e.target.value)}
-                  className="w-full px-4 py-3 rounded-xl bg-slate-900/80 border border-slate-800 text-white text-sm focus:outline-none focus:border-emerald-500"
+                  className="w-full px-4 py-3 rounded-xl bg-[#030712]/90 border border-slate-800 text-white text-sm focus:outline-none focus:border-emerald-500 font-medium transition-colors hover:border-slate-700"
                 >
                   <option value="OVERFLOWING_BIN">Overflowing Bin</option>
                   <option value="ROADSIDE_DUMPING">Roadside Dumping</option>
@@ -223,7 +264,7 @@ export default function ReportWaste() {
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Describe the waste issue, bin overflow, or blockage..."
                   rows={3}
-                  className="w-full px-4 py-3 rounded-xl bg-slate-900/80 border border-slate-800 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-emerald-500"
+                  className="w-full px-4 py-3 rounded-xl bg-[#030712]/90 border border-slate-800 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-emerald-500 font-medium transition-colors hover:border-slate-700"
                 />
               </div>
 
@@ -235,9 +276,10 @@ export default function ReportWaste() {
                   <button
                     type="button"
                     onClick={handleGetLocation}
-                    className="text-[11px] font-bold text-emerald-400 hover:underline flex items-center gap-1"
+                    className="text-[11px] font-bold text-emerald-400 hover:text-emerald-300 flex items-center gap-1 cursor-pointer hover:underline transition-colors"
                   >
-                    <span>📍 Auto-Detect GPS</span>
+                    <span className="animate-radar w-3 h-3 rounded-full bg-emerald-400/30 inline-block"></span>
+                    📍 Auto-Detect GPS
                   </button>
                 </div>
                 <input
@@ -245,12 +287,11 @@ export default function ReportWaste() {
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
                   placeholder="Address or Landmark"
-                  className="w-full px-4 py-3 rounded-xl bg-slate-900/80 border border-slate-800 text-white text-sm focus:outline-none focus:border-emerald-500"
+                  className="w-full px-4 py-3 rounded-xl bg-[#030712]/90 border border-slate-800 text-white text-sm focus:outline-none focus:border-emerald-500 font-medium transition-colors hover:border-slate-700"
                 />
-                <div className="flex gap-2 mt-2 text-[11px] font-mono text-slate-400">
-                  <span>Lng: {longitude}</span>
-                  <span>•</span>
-                  <span>Lat: {latitude}</span>
+                <div className="flex gap-3 mt-2 text-[11px] font-mono text-slate-400">
+                  <span className="bg-slate-900 px-2 py-0.5 rounded border border-slate-800">Lng: {longitude}</span>
+                  <span className="bg-slate-900 px-2 py-0.5 rounded border border-slate-800">Lat: {latitude}</span>
                 </div>
               </div>
             </div>
@@ -260,12 +301,12 @@ export default function ReportWaste() {
             <button
               type="submit"
               disabled={loading}
-              className="px-8 py-3.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-white font-bold text-sm shadow-lg shadow-emerald-950/60 transition-all transform hover:-translate-y-0.5 disabled:opacity-50 flex items-center gap-2"
+              className="btn-emerald-glow px-8 py-3.5 rounded-xl text-white font-bold text-sm disabled:opacity-50 flex items-center gap-2 cursor-pointer"
             >
               {loading ? (
                 <>
                   <span className="w-4 h-4 rounded-full border-2 border-white border-t-transparent animate-spin"></span>
-                  <span>Analyzing with AI...</span>
+                  <span>Analyzing with AI<span className="animate-cursor">|</span></span>
                 </>
               ) : (
                 <>

@@ -3,16 +3,16 @@ import { KPICard } from '../../components/common/KPICard';
 
 export default function LandingPage() {
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 selection:bg-emerald-500 selection:text-white">
+    <div className="min-h-screen bg-[#030712] text-slate-100 selection:bg-emerald-500 selection:text-white">
       {/* Hero Section */}
-      <header className="relative overflow-hidden pt-12 pb-24 border-b border-slate-800 bg-gradient-to-b from-slate-900 via-slate-950 to-slate-950">
+      <header className="relative overflow-hidden pt-12 pb-24 border-b border-slate-800/80 bg-gradient-to-b from-[#0b0f19] via-[#030712] to-[#030712]">
         {/* Glow Effects */}
         <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[350px] bg-emerald-500/15 blur-[120px] rounded-full pointer-events-none"></div>
         <div className="absolute top-1/3 right-10 w-[300px] h-[200px] bg-teal-500/10 blur-[90px] rounded-full pointer-events-none"></div>
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
           {/* SIH Hackathon Banner */}
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-semibold uppercase tracking-wider mb-8">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-extrabold uppercase tracking-wider mb-8">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
             Smart India Hackathon Prototype • NIRVANA Platform
           </div>
@@ -31,14 +31,14 @@ export default function LandingPage() {
           <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
             <Link
               to="/register"
-              className="px-8 py-4 rounded-xl text-base font-bold text-white bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 shadow-lg shadow-emerald-950/50 hover:shadow-emerald-500/25 transition-all transform hover:-translate-y-0.5 flex items-center gap-2"
+              className="px-8 py-4 rounded-xl text-base font-bold text-white bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 shadow-lg shadow-emerald-950/60 transition-all transform hover:-translate-y-0.5 flex items-center gap-2"
             >
               <span>Report Waste Issue</span>
               <span>→</span>
             </Link>
             <a
               href="#city-status"
-              className="px-8 py-4 rounded-xl text-base font-bold text-slate-200 glass-panel hover:bg-slate-800/80 transition-all border border-slate-700 hover:border-slate-600"
+              className="px-8 py-4 rounded-xl text-base font-bold text-slate-200 glass-panel hover:bg-slate-800/80 transition-all border border-slate-700 hover:border-emerald-500/40"
             >
               View City Status
             </a>
@@ -47,10 +47,10 @@ export default function LandingPage() {
           {/* Core Workflow Ticker */}
           <div className="mt-16 pt-8 border-t border-slate-800/80 max-w-5xl mx-auto">
             <p className="text-xs uppercase font-bold tracking-widest text-slate-400 mb-4">Core Intelligence Workflow</p>
-            <div className="flex flex-wrap items-center justify-center gap-2 text-xs font-semibold text-slate-300">
+            <div className="flex flex-wrap items-center justify-center gap-2 text-xs font-bold text-slate-300">
               {['REPORT', 'DETECT (AI)', 'CLUSTER', 'PRIORITIZE', 'PREDICT', 'OPTIMIZE', 'COLLECT', 'VERIFY'].map((step, idx) => (
                 <div key={step} className="flex items-center gap-2">
-                  <span className="px-3 py-1.5 rounded-lg glass-panel border border-slate-800 text-emerald-400 font-mono">
+                  <span className="px-3 py-1.5 rounded-lg bg-[#0b0f19] border border-emerald-500/30 text-emerald-400 font-mono shadow-sm">
                     {step}
                   </span>
                   {idx < 7 && <span className="text-slate-600">→</span>}
@@ -75,7 +75,7 @@ export default function LandingPage() {
       {/* Innovation Features Grid */}
       <section id="innovations" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24">
         <div className="text-center max-w-3xl mx-auto mb-16">
-          <span className="text-xs font-bold text-emerald-400 uppercase tracking-widest bg-emerald-500/10 px-3 py-1 rounded-full border border-emerald-500/20">
+          <span className="text-xs font-bold text-emerald-400 uppercase tracking-widest bg-emerald-500/10 px-3 py-1 rounded-full border border-emerald-500/30">
             6 Core Innovations
           </span>
           <h2 className="text-3xl sm:text-4xl font-extrabold text-white mt-4 font-heading">
@@ -127,13 +127,13 @@ export default function LandingPage() {
           ].map((item) => (
             <div
               key={item.title}
-              className="glass-panel p-6 rounded-2xl border border-slate-800 hover:border-emerald-500/30 transition-all duration-300 group hover:-translate-y-1"
+              className="bg-[#0b0f19] p-6 rounded-2xl border border-slate-800 hover:border-emerald-500/40 hover:shadow-xl transition-all duration-300 group hover:-translate-y-1"
             >
               <div className="flex items-center justify-between mb-4">
-                <div className="w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-2xl flex items-center justify-center group-hover:scale-110 transition-transform">
+                <div className="w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-2xl flex items-center justify-center group-hover:scale-110 transition-transform text-emerald-400">
                   {item.icon}
                 </div>
-                <span className="text-[10px] font-mono font-bold text-slate-400 bg-slate-800 px-2 py-1 rounded">
+                <span className="text-[10px] font-mono font-bold text-emerald-400 bg-slate-900 border border-emerald-500/20 px-2 py-1 rounded">
                   {item.tag}
                 </span>
               </div>
@@ -145,7 +145,7 @@ export default function LandingPage() {
       </section>
 
       {/* Role Navigation Bar */}
-      <section className="bg-slate-900/60 border-y border-slate-800 py-16">
+      <section className="bg-[#0b0f19] border-y border-slate-800/80 py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto mb-12">
             <h2 className="text-2xl font-bold text-white font-heading">Multi-Role SIH Platform</h2>
@@ -158,7 +158,7 @@ export default function LandingPage() {
               { role: 'Admin', icon: '⚡', desc: 'Command center dashboard, live city GIS map, hotspot prediction, fleet & route engine', link: '/login', btn: 'Admin Command' },
               { role: 'Driver', icon: '🚛', desc: 'Field operations portal, assigned stop list, before/after resolution evidence upload', link: '/login', btn: 'Driver Portal' },
             ].map((item) => (
-              <div key={item.role} className="glass-panel p-6 rounded-2xl border border-slate-800 text-center flex flex-col justify-between">
+              <div key={item.role} className="bg-[#030712] p-6 rounded-2xl border border-slate-800 text-center flex flex-col justify-between shadow-lg">
                 <div>
                   <div className="text-4xl mb-3">{item.icon}</div>
                   <h3 className="text-lg font-bold text-white mb-2 font-heading">{item.role}</h3>
@@ -166,7 +166,7 @@ export default function LandingPage() {
                 </div>
                 <Link
                   to={item.link}
-                  className="w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-emerald-600 text-slate-200 hover:text-white text-xs font-semibold transition-all border border-slate-700"
+                  className="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-emerald-600 text-slate-200 hover:text-white text-xs font-bold transition-all border border-slate-700 hover:border-emerald-500"
                 >
                   Access {item.btn}
                 </Link>
@@ -177,9 +177,9 @@ export default function LandingPage() {
       </section>
 
       {/* Footer */}
-      <footer className="py-12 border-t border-slate-800 text-center text-xs text-slate-500">
-        <p className="font-semibold text-slate-400">🌿 NIRVANA — Smart Waste Management & Predictive Collection Platform</p>
-        <p className="mt-2">Built for Smart India Hackathon • ₹0 Paid API Requirement • OpenStreetMap & Local AI</p>
+      <footer className="py-12 border-t border-slate-800/80 text-center text-xs text-slate-500 bg-[#030712]">
+        <p className="font-bold text-slate-300">🌿 NIRVANA — Smart Waste Management & Predictive Collection Platform</p>
+        <p className="mt-2 text-slate-500">Built for Smart India Hackathon • ₹0 Paid API Requirement • OpenStreetMap & Local AI</p>
       </footer>
     </div>
   );

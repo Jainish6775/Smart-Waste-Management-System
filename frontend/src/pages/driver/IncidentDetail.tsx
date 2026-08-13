@@ -82,7 +82,7 @@ export default function IncidentDetail() {
 
       {verificationResult ? (
         /* Verified Evidence Result Card */
-        <div className="glass-panel p-8 rounded-2xl border border-emerald-500/40 bg-gradient-to-b from-emerald-950/30 to-slate-900 space-y-6 animate-fade-in">
+        <div className="glass-panel p-8 rounded-2xl border border-emerald-500/40 bg-gradient-to-b from-emerald-950/30 to-[#0b0f19] space-y-6 animate-fade-in shadow-2xl">
           <div className="flex items-center justify-between border-b border-slate-800 pb-4">
             <div className="flex items-center gap-3">
               <div className="w-12 h-12 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-2xl">
@@ -97,31 +97,31 @@ export default function IncidentDetail() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
-            <div className="p-4 rounded-xl bg-slate-900/80 border border-slate-800">
-              <span className="text-slate-400 font-semibold block mb-1">Verification Status</span>
+            <div className="p-4 rounded-xl bg-[#030712]/80 border border-slate-800">
+              <span className="text-slate-400 font-bold block mb-1">Verification Status</span>
               <span className="text-sm font-extrabold text-emerald-400 font-heading block">
                 {verificationResult.verification?.status || 'AUTOMATED_VERIFIED'}
               </span>
-              <span className="text-[11px] text-slate-400">Confidence: 94%</span>
+              <span className="text-[11px] text-slate-400 font-semibold">Confidence: 94%</span>
             </div>
 
-            <div className="p-4 rounded-xl bg-slate-900/80 border border-slate-800">
-              <span className="text-slate-400 font-semibold block mb-1">Overflow Clearing</span>
+            <div className="p-4 rounded-xl bg-[#030712]/80 border border-slate-800">
+              <span className="text-slate-400 font-bold block mb-1">Overflow Clearing</span>
               <div className="flex items-center gap-2 mt-0.5">
-                <span className="text-rose-400 font-mono font-bold text-sm">88%</span>
+                <span className="text-rose-400 font-mono font-extrabold text-sm">88%</span>
                 <span className="text-slate-500">➔</span>
                 <span className="text-emerald-400 font-mono font-extrabold text-base">5% Clear</span>
               </div>
             </div>
 
-            <div className="p-4 rounded-xl bg-slate-900/80 border border-slate-800">
-              <span className="text-slate-400 font-semibold block mb-1">Driver & Vehicle</span>
-              <span className="text-sm font-bold text-white font-mono block">Vehicle T101</span>
-              <span className="text-[11px] text-slate-400">{verificationResult.driverId || 'driver_t101'}</span>
+            <div className="p-4 rounded-xl bg-[#030712]/80 border border-slate-800">
+              <span className="text-slate-400 font-bold block mb-1">Driver & Vehicle</span>
+              <span className="text-sm font-extrabold text-white font-mono block">Vehicle T101</span>
+              <span className="text-[11px] text-slate-400 font-semibold">{verificationResult.driverId || 'driver_t101'}</span>
             </div>
           </div>
 
-          <div className="p-4 rounded-xl bg-emerald-950/40 border border-emerald-500/30 text-xs text-emerald-300">
+          <div className="p-4 rounded-xl bg-emerald-950/40 border border-emerald-500/30 text-xs text-emerald-300 font-bold">
             ✓ Automated Vision engine confirmed complete site cleanup. Incident queued for officer final approval.
           </div>
 
@@ -136,9 +136,9 @@ export default function IncidentDetail() {
         </div>
       ) : (
         /* Resolution Photo Form */
-        <form onSubmit={handleSubmitResolution} className="glass-panel p-8 rounded-2xl border border-slate-800 space-y-6">
+        <form onSubmit={handleSubmitResolution} className="glass-panel p-8 rounded-2xl border border-slate-800 space-y-6 shadow-2xl">
           {error && (
-            <div className="p-4 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs font-semibold">
+            <div className="p-4 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs font-bold">
               {error}
             </div>
           )}
@@ -146,10 +146,10 @@ export default function IncidentDetail() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Before Photo */}
             <div>
-              <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">
+              <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">
                 1. Before Collection Photo
               </label>
-              <div className="border border-slate-800 rounded-2xl p-3 bg-slate-900/60 relative min-h-[180px] flex flex-col items-center justify-center">
+              <div className="border border-slate-800 rounded-2xl p-3 bg-[#030712]/60 relative min-h-[180px] flex flex-col items-center justify-center">
                 {beforePreview ? (
                   <div className="relative w-full h-44 rounded-xl overflow-hidden border border-slate-800">
                     <img src={beforePreview} alt="Before" className="w-full h-full object-cover" />
@@ -171,10 +171,10 @@ export default function IncidentDetail() {
 
             {/* After Photo */}
             <div>
-              <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">
+              <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">
                 2. After Collection Photo (Cleaned Site)
               </label>
-              <div className="border-2 border-dashed border-emerald-500/40 hover:border-emerald-400 rounded-2xl p-3 bg-slate-900/60 relative min-h-[180px] flex flex-col items-center justify-center transition-colors">
+              <div className="border-2 border-dashed border-emerald-500/40 hover:border-emerald-400 rounded-2xl p-3 bg-[#030712]/60 relative min-h-[180px] flex flex-col items-center justify-center transition-colors">
                 {afterPreview ? (
                   <div className="relative w-full h-44 rounded-xl overflow-hidden border border-slate-800">
                     <img src={afterPreview} alt="After" className="w-full h-full object-cover" />
@@ -197,7 +197,7 @@ export default function IncidentDetail() {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
+            <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">
               Driver Collection Notes
             </label>
             <textarea
@@ -205,7 +205,7 @@ export default function IncidentDetail() {
               onChange={(e) => setNotes(e.target.value)}
               placeholder="e.g., Bin emptied completely, surrounding roadside litter swept cleanly into truck T101..."
               rows={3}
-              className="w-full px-4 py-3 rounded-xl bg-slate-900/80 border border-slate-800 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-emerald-500"
+              className="w-full px-4 py-3 rounded-xl bg-[#030712]/90 border border-slate-800 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-emerald-500 font-medium"
             />
           </div>
 

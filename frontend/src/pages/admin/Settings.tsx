@@ -2,84 +2,83 @@ import { useState } from 'react';
 import { HeaderBar } from '../../components/common/HeaderBar';
 
 export default function Settings() {
-  const [aiMode, setAiMode] = useState('DEMO_MODEL');
-  const [gpsMode, setGpsMode] = useState('SIMULATED');
-  const [routingMode, setRoutingMode] = useState('OR_TOOLS_VRP');
+  const [yoloThreshold, setYoloThreshold] = useState(0.65);
+  const [xgbThreshold, setXgbThreshold] = useState(0.70);
   const [saved, setSaved] = useState(false);
 
-  const handleSaveSettings = (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSave = () => {
     setSaved(true);
-    setTimeout(() => setSaved(false), 3000);
+    setTimeout(() => setSaved(false), 2000);
   };
 
   return (
     <div className="space-y-6 max-w-4xl mx-auto">
-      <HeaderBar
-        title="Platform Configuration & SIH Engine Settings"
-        subtitle="Configure AI computer vision modes, Google OR-Tools VRP parameters & GPS telemetry options"
-      />
+      <div className="animate-fade-up">
+        <HeaderBar
+          title="Municipal Platform Settings"
+          subtitle="AI model thresholds, OR-Tools solver parameters & notification channels"
+        />
+      </div>
 
-      {saved && (
-        <div className="p-4 rounded-xl bg-emerald-950/60 border border-emerald-500/40 text-emerald-400 font-bold text-xs text-center animate-fade-in">
-          ✓ System Settings Saved Successfully!
-        </div>
-      )}
+      <div className="animate-fade-up stagger-1 glass-panel rounded-2xl border border-slate-800 p-6 shadow-xl space-y-6">
+        <h2 className="text-lg font-bold text-white font-heading flex items-center gap-2">
+          <span className="text-xl">⚙️</span>
+          AI Thresholds & System Controls
+        </h2>
 
-      <form onSubmit={handleSaveSettings} className="glass-panel p-8 rounded-2xl border border-slate-800 space-y-6">
-        <div className="space-y-4">
-          <div>
-            <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
-              AI Vision Engine Mode
-            </label>
-            <select
-              value={aiMode}
-              onChange={(e) => setAiMode(e.target.value)}
-              className="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-800 text-white text-sm focus:outline-none focus:border-emerald-500"
-            >
-              <option value="DEMO_MODEL">DEMO_MODEL — Simulated YOLO Computer Vision (Hackathon Compliant)</option>
-              <option value="REAL_MODEL">REAL_MODEL — Live PyTorch YOLOv8 Weights</option>
-            </select>
+        <div className="space-y-6 text-xs font-bold text-slate-300">
+          <div className="animate-fade-up stagger-2 p-4 rounded-xl bg-[#030712]/80 border border-slate-800 hover:border-emerald-500/30 transition-colors space-y-3">
+            <div className="flex items-center justify-between">
+              <label className="uppercase tracking-wider text-slate-400">YOLO Confidence Threshold</label>
+              <span className="font-mono font-extrabold text-emerald-400 text-base">{yoloThreshold}</span>
+            </div>
+            <input
+              type="range" min="0.4" max="0.9" step="0.05"
+              value={yoloThreshold}
+              onChange={(e) => setYoloThreshold(Number(e.target.value))}
+              className="w-full accent-emerald-500 cursor-pointer h-2"
+            />
+            <div className="flex justify-between text-[10px] text-slate-500">
+              <span>0.40 (Permissive)</span>
+              <span>0.90 (Strict)</span>
+            </div>
           </div>
 
-          <div>
-            <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
-              Route Optimization Solver Engine
-            </label>
-            <select
-              value={routingMode}
-              onChange={(e) => setRoutingMode(e.target.value)}
-              className="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-800 text-white text-sm focus:outline-none focus:border-emerald-500"
-            >
-              <option value="OR_TOOLS_VRP">OR_TOOLS_VRP — Google OR-Tools Vehicle Routing Problem Solver</option>
-              <option value="DISTANCE_MATRIX">DISTANCE_MATRIX — Haversine Distance Matrix Fallback</option>
-            </select>
+          <div className="animate-fade-up stagger-3 p-4 rounded-xl bg-[#030712]/80 border border-slate-800 hover:border-emerald-500/30 transition-colors space-y-3">
+            <div className="flex items-center justify-between">
+              <label className="uppercase tracking-wider text-slate-400">XGBoost Hotspot Risk Threshold</label>
+              <span className="font-mono font-extrabold text-amber-400 text-base">{xgbThreshold}</span>
+            </div>
+            <input
+              type="range" min="0.5" max="0.95" step="0.05"
+              value={xgbThreshold}
+              onChange={(e) => setXgbThreshold(Number(e.target.value))}
+              className="w-full accent-amber-500 cursor-pointer h-2"
+            />
+            <div className="flex justify-between text-[10px] text-slate-500">
+              <span>0.50 (Sensitive)</span>
+              <span>0.95 (Conservative)</span>
+            </div>
           </div>
 
-          <div>
-            <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
-              Vehicle Telemetry & GPS Mode
-            </label>
-            <select
-              value={gpsMode}
-              onChange={(e) => setGpsMode(e.target.value)}
-              className="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-800 text-white text-sm focus:outline-none focus:border-emerald-500"
-            >
-              <option value="SIMULATED">SIMULATED — Simulated GPS Telemetry Movement</option>
-              <option value="LIVE_HARDWARE">LIVE_HARDWARE — Physical OBD-II / Hardware GPS Stream</option>
-            </select>
+          <div className="animate-fade-up stagger-4 pt-4 border-t border-slate-800 flex items-center justify-between">
+            {saved && (
+              <span className="text-emerald-400 text-xs font-bold animate-fade-up flex items-center gap-1.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                Configuration saved successfully!
+              </span>
+            )}
+            <div className="ml-auto">
+              <button
+                onClick={handleSave}
+                className="btn-emerald-glow px-6 py-2.5 rounded-xl text-white font-bold text-xs cursor-pointer"
+              >
+                💾 Save Configuration
+              </button>
+            </div>
           </div>
         </div>
-
-        <div className="pt-4 border-t border-slate-800 flex justify-end">
-          <button
-            type="submit"
-            className="px-6 py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-white font-bold text-xs shadow-md shadow-emerald-950 transition-all cursor-pointer"
-          >
-            Save Configuration Changes →
-          </button>
-        </div>
-      </form>
+      </div>
     </div>
   );
 }

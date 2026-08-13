@@ -1,39 +1,65 @@
-import { useState } from 'react';
 import { HeaderBar } from '../../components/common/HeaderBar';
-import { StatusBadge } from '../../components/common/StatusBadge';
-import { DataTable } from '../../components/common/DataTable';
 
 export default function Users() {
-  const [users] = useState([
-    { id: 'u1', name: 'SIH Citizen User', email: 'citizen@nirvana.demo', role: 'CITIZEN', phone: '+91-9876543210', status: 'ACTIVE' },
-    { id: 'u2', name: 'Municipal Command Admin', email: 'admin@nirvana.demo', role: 'ADMIN', phone: '+91-9876543211', status: 'ACTIVE' },
-    { id: 'u3', name: 'Fleet Driver T101', email: 'driver@nirvana.demo', role: 'DRIVER', phone: '+91-9876543212', status: 'ACTIVE' },
-  ]);
-
-  const columns = [
-    { header: 'User Name', accessor: (row: any) => <span className="font-bold text-white text-xs">{row.name}</span> },
-    { header: 'Email Address', accessor: (row: any) => <span className="font-mono text-xs text-emerald-400">{row.email}</span> },
-    { header: 'System Role', accessor: (row: any) => <StatusBadge value={row.role} type="status" /> },
-    { header: 'Phone Number', accessor: (row: any) => <span className="font-mono text-xs text-slate-300">{row.phone}</span> },
-    { header: 'Account Status', accessor: (row: any) => <span className="text-xs font-bold text-emerald-400">● {row.status}</span> },
+  const userList = [
+    { name: 'Demo Citizen', email: 'citizen@nirvana.demo', role: 'CITIZEN', reports: 14, status: 'ACTIVE', avatar: '👤' },
+    { name: 'Municipal Admin', email: 'admin@nirvana.demo', role: 'ADMIN', reports: 0, status: 'ACTIVE', avatar: '🛡️' },
+    { name: 'Fleet Driver T101', email: 'driver@nirvana.demo', role: 'DRIVER', reports: 42, status: 'ON_DUTY', avatar: '🚛' },
   ];
+
+  const getRoleStyle = (role: string) => {
+    switch (role) {
+      case 'ADMIN': return 'bg-purple-500/15 text-purple-400 border-purple-500/40';
+      case 'DRIVER': return 'bg-sky-500/15 text-sky-400 border-sky-500/40';
+      default: return 'bg-emerald-500/15 text-emerald-400 border-emerald-500/40';
+    }
+  };
 
   return (
     <div className="space-y-6">
-      <HeaderBar
-        title="User Access Management"
-        subtitle="Manage platform accounts across Citizen, Municipal Admin & Fleet Driver roles"
-      />
+      <div className="animate-fade-up">
+        <HeaderBar
+          title="User & Access Management"
+          subtitle="Manage municipal officers, citizen accounts & fleet drivers"
+        />
+      </div>
 
-      <div className="glass-panel p-6 rounded-2xl border border-slate-800 space-y-4">
-        <div className="flex items-center justify-between">
-          <span className="text-xs font-bold text-slate-300 uppercase tracking-wider">
-            👥 Registered Accounts ({users.length})
-          </span>
-          <span className="demo-badge text-[10px]">BCRYPT SECURED</span>
+      <div className="animate-fade-up stagger-1 glass-panel rounded-2xl border border-slate-800 p-6 shadow-xl space-y-4">
+        <h2 className="text-lg font-bold text-white font-heading flex items-center gap-2">
+          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          Registered System Users
+        </h2>
+
+        <div className="space-y-3">
+          {userList.map((u, idx) => (
+            <div
+              key={u.email}
+              className={`animate-fade-up stagger-${idx + 2} interactive-row p-5 rounded-xl bg-[#030712]/80 border border-slate-800 flex justify-between items-center text-xs`}
+            >
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-xl group-hover:scale-110 transition-transform">
+                  {u.avatar}
+                </div>
+                <div>
+                  <div className="font-bold text-white text-sm">{u.name}</div>
+                  <div className="text-slate-400 font-mono text-[11px]">{u.email}</div>
+                </div>
+              </div>
+              <div className="flex items-center gap-3">
+                <span className="text-slate-300 font-bold">
+                  <span className="text-emerald-400 font-mono">{u.reports}</span> reports
+                </span>
+                <span className={`font-mono text-xs font-bold px-2.5 py-1 rounded border ${getRoleStyle(u.role)}`}>
+                  {u.role}
+                </span>
+                <span className="text-emerald-400 font-bold flex items-center gap-1">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                  {u.status}
+                </span>
+              </div>
+            </div>
+          ))}
         </div>
-
-        <DataTable data={users} columns={columns} emptyMessage="No users found." />
       </div>
     </div>
   );

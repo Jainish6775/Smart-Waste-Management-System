@@ -36,65 +36,77 @@ export default function CitizenDashboard() {
 
   return (
     <div className="space-y-6">
-      <HeaderBar
-        title="Citizen Waste Portal"
-        subtitle="Report waste issues, track resolution verification & monitor community cleanliness"
-      />
-
-      {/* KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <KPICard title="My Active Reports" value="1" icon="📝" subtitle="Awaiting collection" accentColor="emerald" />
-        <KPICard title="My Resolved Reports" value="12" change="100%" isPositive icon="✅" subtitle="Verified clean" accentColor="indigo" />
-        <KPICard title="Nearby Waste Issues" value="5" icon="🗺️" subtitle="Within 2km radius" accentColor="amber" />
+      <div className="animate-fade-up">
+        <HeaderBar
+          title="Citizen Waste Portal"
+          subtitle="Report waste issues, track resolution verification & monitor community cleanliness"
+        />
       </div>
 
-      {/* Quick Action & Hero CTA */}
-      <div className="glass-panel rounded-2xl p-6 border border-emerald-500/30 bg-gradient-to-r from-emerald-950/40 via-slate-900 to-slate-900 flex flex-col md:flex-row items-center justify-between gap-6">
-        <div>
-          <span className="text-xs font-bold text-emerald-400 uppercase tracking-widest bg-emerald-500/10 px-3 py-1 rounded-full border border-emerald-500/20">
+      {/* KPI Cards with Staggered Animation */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="animate-fade-up stagger-1"><KPICard title="My Active Reports" value={1} icon="📝" subtitle="Awaiting collection" accentColor="emerald" /></div>
+        <div className="animate-fade-up stagger-2"><KPICard title="Resolved Reports" value={12} change="100%" isPositive icon="✅" subtitle="Verified clean" accentColor="indigo" /></div>
+        <div className="animate-fade-up stagger-3"><KPICard title="Nearby Issues" value={5} icon="🗺️" subtitle="Within 2km" accentColor="amber" /></div>
+      </div>
+
+      {/* Hero CTA with Animated Border */}
+      <div className="animate-scale-in stagger-2 glass-panel rounded-2xl p-6 border border-emerald-500/40 bg-gradient-to-r from-emerald-950/50 via-[#0b0f19] to-[#0b0f19] flex flex-col md:flex-row items-center justify-between gap-6 shadow-2xl hover:border-emerald-500/60 transition-all duration-300 relative overflow-hidden group">
+        {/* Ambient glow */}
+        <div className="absolute inset-0 bg-gradient-to-r from-emerald-500/0 to-emerald-500/0 group-hover:from-emerald-500/5 group-hover:to-transparent transition-all duration-500 pointer-events-none"></div>
+
+        <div className="relative z-10">
+          <span className="text-xs font-extrabold text-emerald-400 uppercase tracking-widest bg-emerald-500/10 px-3 py-1 rounded-full border border-emerald-500/30 inline-flex items-center gap-1.5">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
             Smart City Citizen Action
           </span>
           <h2 className="text-2xl font-extrabold text-white mt-2 font-heading">Spotted Garbage or Waste Overflow?</h2>
-          <p className="text-slate-300 text-sm mt-1 max-w-xl">
+          <p className="text-slate-300 text-sm mt-1 max-w-xl font-medium leading-relaxed">
             Upload a photo with automatic GPS positioning. Our AI model analyzes waste severity instantly and dispatches nearby trucks.
           </p>
         </div>
 
         <Link
           to="/citizen/report"
-          className="px-6 py-3.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-white font-bold text-sm shadow-lg shadow-emerald-950/60 transition-all transform hover:-translate-y-0.5 whitespace-nowrap flex items-center gap-2"
+          className="btn-emerald-glow px-6 py-3.5 rounded-xl text-white font-extrabold text-sm shadow-lg flex items-center gap-2 whitespace-nowrap relative z-10"
         >
           <span>📸 Report Waste Issue</span>
           <span>→</span>
         </Link>
       </div>
 
-      {/* My Reports List */}
-      <div className="glass-panel rounded-2xl p-6 border border-slate-800">
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-lg font-bold text-white font-heading">Recent Waste Reports</h2>
-          <Link to="/citizen/reports" className="text-xs font-semibold text-emerald-400 hover:underline">
+      {/* My Reports List with Staggered Row Entrances */}
+      <div className="animate-fade-up stagger-3 glass-panel rounded-2xl p-6 border border-slate-800 space-y-4 shadow-xl">
+        <div className="flex items-center justify-between">
+          <h2 className="text-lg font-bold text-white font-heading flex items-center gap-2">
+            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            Recent Waste Reports
+          </h2>
+          <Link to="/citizen/reports" className="text-xs font-bold text-emerald-400 hover:underline hover:text-emerald-300 transition-colors">
             View All Reports →
           </Link>
         </div>
 
         <div className="space-y-3">
-          {userReports.map((report) => (
+          {userReports.map((report, idx) => (
             <div
               key={report.id}
-              className="p-4 rounded-xl bg-slate-900/70 border border-slate-800 hover:border-slate-700 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+              className={`animate-slide-left stagger-${idx + 3} interactive-row p-4 rounded-xl bg-[#030712]/80 border border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4`}
             >
               <div className="flex items-start gap-3">
-                <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-xl flex items-center justify-center text-emerald-400 font-bold shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-xl flex items-center justify-center text-emerald-400 font-bold shrink-0 shadow-sm shadow-emerald-950 group-hover:scale-110 transition-transform">
                   🗑️
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="font-mono font-bold text-emerald-400 text-sm">{report.id}</span>
-                    <span className="text-xs text-slate-400">• {report.date}</span>
+                    <span className="font-mono font-extrabold text-emerald-400 text-sm">{report.id}</span>
+                    <span className="text-xs text-slate-400 font-medium">• {report.date}</span>
                   </div>
-                  <div className="text-sm font-semibold text-white mt-0.5">{report.location}</div>
-                  <div className="text-xs text-slate-400 mt-0.5">AI Confidence: {report.aiConfidence}</div>
+                  <div className="text-sm font-bold text-white mt-0.5">{report.location}</div>
+                  <div className="text-xs text-slate-400 font-medium mt-0.5 flex items-center gap-1">
+                    <span className="w-1 h-1 rounded-full bg-indigo-400"></span>
+                    AI Confidence: <span className="text-indigo-400 font-bold">{report.aiConfidence}</span>
+                  </div>
                 </div>
               </div>
 
@@ -102,8 +114,8 @@ export default function CitizenDashboard() {
                 <StatusBadge value={report.category} type="category" />
                 <StatusBadge value={report.status} type="status" />
                 <Link
-                  to={`/citizen/report/${report.id}`}
-                  className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition-colors"
+                  to={`/citizen/reports/${report.id}`}
+                  className="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700 transition-all hover:scale-105 hover:shadow-md"
                 >
                   Track →
                 </Link>

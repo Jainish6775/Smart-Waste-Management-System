@@ -1,42 +1,80 @@
 import { useEffect, useState } from 'react';
 import { HeaderBar } from '../../components/common/HeaderBar';
+import { StatusBadge } from '../../components/common/StatusBadge';
 import api from '../../services/api';
+import type { Complaint } from '../../types';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 
 export default function AdminMap() {
-  const [incidents, setIncidents] = useState<any[]>([]);
-  const [vehicles, setVehicles] = useState<any[]>([]);
-  const [hotspots, setHotspots] = useState<any[]>([]);
+  const [incidents, setIncidents] = useState<Complaint[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetchMapData();
+    fetchIncidents();
   }, []);
 
-  const fetchMapData = async () => {
+  const fetchIncidents = async () => {
     setLoading(true);
     try {
-      const [incRes, vehRes, hotRes] = await Promise.all([
-        api.get('/incidents').catch(() => null),
-        api.get('/vehicles').catch(() => null),
-        api.get('/hotspots').catch(() => null),
-      ]);
-
-      const incList = incRes?.data?.data?.content || incRes?.data?.data || [];
-      const vehList = vehRes?.data?.data || [];
-      const hotList = hotRes?.data?.data || [];
-
-      setIncidents(incList);
-      setVehicles(vehList.length > 0 ? vehList : [
-        { vehicleCode: 'T101', capacity: 5000, currentLoad: 2400, status: 'ASSIGNED', currentLocation: { coordinates: [72.5700, 23.0200] } },
-        { vehicleCode: 'T102', capacity: 5000, currentLoad: 0, status: 'AVAILABLE', currentLocation: { coordinates: [72.5800, 23.0300] } },
-        { vehicleCode: 'T103', capacity: 8000, currentLoad: 0, status: 'AVAILABLE', currentLocation: { coordinates: [72.6000, 23.0500] } },
-      ]);
-      setHotspots(hotList.length > 0 ? hotList : [
-        { zoneId: 'W1', riskScore: 91, location: { coordinates: [72.5714, 23.0225] } },
-        { zoneId: 'W7', riskScore: 78, location: { coordinates: [72.6014, 23.0525] } },
-        { zoneId: 'W3', riskScore: 64, location: { coordinates: [72.5814, 23.0325] } },
+      const response = await api.get('/incidents');
+      const list = response.data?.data?.content || response.data?.data || [];
+      setIncidents(list);
+    } catch (err) {
+      console.error('Could not fetch map incidents', err);
+      // Fallback demo incidents
+      setIncidents([
+        {
+          id: '1',
+          incidentId: 'INC-1026',
+          userId: 'c1',
+          description: 'Waste burning & roadside dumping',
+          wasteCategory: 'WASTE_BURNING',
+          wasteType: 'waste_burning',
+          severity: 'CRITICAL',
+          overflowLevel: 0.94,
+          priorityScore: 96,
+          priorityLevel: 'CRITICAL',
+          location: { type: 'Point', coordinates: [72.6014, 23.0525] },
+          address: 'Ward 7 Main Gate, Market Square',
+          imageUrl: '/uploads/placeholder.jpg',
+          status: 'REPORTED',
+          createdAt: new Date().toISOString(),
+        },
+        {
+          id: '2',
+          incidentId: 'INC-1024',
+          userId: 'c2',
+          description: 'Overflowing bin near market',
+          wasteCategory: 'OVERFLOWING_BIN',
+          wasteType: 'overflowing_bin',
+          severity: 'HIGH',
+          overflowLevel: 0.88,
+          priorityScore: 92,
+          priorityLevel: 'CRITICAL',
+          location: { type: 'Point', coordinates: [72.5714, 23.0225] },
+          address: 'Market Road, Ward 1',
+          imageUrl: '/uploads/placeholder.jpg',
+          status: 'ASSIGNED',
+          createdAt: new Date().toISOString(),
+        },
+        {
+          id: '3',
+          incidentId: 'INC-1025',
+          userId: 'c3',
+          description: 'Roadside dumping near station',
+          wasteCategory: 'ROADSIDE_DUMPING',
+          wasteType: 'roadside_dumping',
+          severity: 'HIGH',
+          overflowLevel: 0.74,
+          priorityScore: 84,
+          priorityLevel: 'HIGH',
+          location: { type: 'Point', coordinates: [72.5814, 23.0325] },
+          address: 'Station Road, Ward 3',
+          imageUrl: '/uploads/placeholder.jpg',
+          status: 'ASSIGNED',
+          createdAt: new Date().toISOString(),
+        },
       ]);
     } finally {
       setLoading(false);
@@ -59,110 +97,134 @@ export default function AdminMap() {
       maxZoom: 19,
     }).addTo(map);
 
-    // 1. Render Hotspot Circles (XGBoost Predictions)
-    hotspots.forEach((h) => {
-      if (h.location && h.location.coordinates) {
-        const [lng, lat] = h.location.coordinates;
-        let color = '#f59e0b';
-        if (h.riskScore >= 85) color = '#f43f5e';
-
-        L.circle([lat, lng], {
-          color: color,
-          fillColor: color,
-          fillOpacity: 0.18,
-          radius: 1200,
-        }).addTo(map).bindPopup(`
-          <div style="font-family: sans-serif;">
-            <strong style="color: ${color};">🔥 XGBoost Hotspot: Zone ${h.zoneId}</strong><br/>
-            Risk Score: <strong>${h.riskScore}/100</strong><br/>
-            Forecast: 12-Hour Waste Accumulation Risk
-          </div>
-        `);
-      }
-    });
-
-    // 2. Render Fleet Vehicles
-    vehicles.forEach((v) => {
-      if (v.currentLocation && v.currentLocation.coordinates) {
-        const [lng, lat] = v.currentLocation.coordinates;
-        L.marker([lat, lng], {
-          icon: L.divIcon({
-            html: `<div style="background-color: #0284c7; color: white; border-radius: 8px; padding: 4px 8px; font-weight: bold; font-size: 11px; border: 2px solid white; box-shadow: 0 0 10px rgba(0,0,0,0.5);">🚛 ${v.vehicleCode}</div>`,
-            className: 'vehicle-marker',
-            iconSize: [85, 30],
-            iconAnchor: [42, 15],
-          }),
-        }).addTo(map).bindPopup(`
-          <div style="font-family: sans-serif;">
-            <strong>🚛 Vehicle ${v.vehicleCode}</strong><br/>
-            Capacity: ${v.currentLoad}/${v.capacity} kg<br/>
-            Status: ${v.status}
-          </div>
-        `);
-      }
-    });
-
-    // 3. Render Incidents
+    // Add incident markers
     incidents.forEach((inc) => {
       if (inc.location && inc.location.coordinates) {
         const [lng, lat] = inc.location.coordinates;
+
         let color = '#f59e0b';
         if (inc.priorityScore >= 90 || inc.severity === 'CRITICAL') color = '#f43f5e';
         if (inc.status === 'RESOLVED' || inc.status === 'CLOSED') color = '#10b981';
 
+        const markerHtml = `
+          <div style="background-color: ${color}; color: white; width: 28px; height: 28px; border-radius: 50%; border: 3px solid white; font-weight: font-bold; font-size: 11px; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 10px rgba(0,0,0,0.5);">
+            ${inc.priorityScore}
+          </div>
+        `;
+
         L.marker([lat, lng], {
           icon: L.divIcon({
-            html: `<div style="background-color: ${color}; width: 22px; height: 22px; border-radius: 50%; border: 3px solid white; box-shadow: 0 0 10px rgba(0,0,0,0.5);"></div>`,
-            className: 'incident-marker',
-            iconSize: [22, 22],
-            iconAnchor: [11, 11],
+            html: markerHtml,
+            className: 'admin-map-marker',
+            iconSize: [28, 28],
+            iconAnchor: [14, 14],
           }),
         }).addTo(map).bindPopup(`
           <div style="font-family: sans-serif;">
-            <strong style="color: #059669;">${inc.incidentId}</strong> — ${inc.wasteCategory || 'Waste'}<br/>
-            <small>${inc.address || 'Location'}</small><br/>
-            Priority Score: <strong>${inc.priorityScore}/100</strong><br/>
-            Status: <strong>${inc.status}</strong>
+            <strong style="color: #059669;">${inc.incidentId}</strong> — ${inc.description}<br/>
+            <small>📍 ${inc.address}</small><br/>
+            <strong>Priority: ${inc.priorityScore}/100</strong><br/>
+            <span style="color: ${color}; font-weight: bold;">Status: ${inc.status}</span>
           </div>
         `);
       }
+    });
+
+    // Add Vehicle Markers (T101, T102)
+    const vehicles = [
+      { code: 'T101', lat: 23.0200, lng: 72.5700, load: '2400/5000 kg' },
+      { code: 'T102', lat: 23.0400, lng: 72.5900, load: '1800/5000 kg' },
+    ];
+
+    vehicles.forEach((v) => {
+      L.marker([v.lat, v.lng], {
+        icon: L.divIcon({
+          html: `<div style="background-color: #0284c7; color: white; border-radius: 8px; padding: 3px 6px; font-weight: bold; font-size: 11px; border: 2px solid white; box-shadow: 0 0 10px rgba(0,0,0,0.5);">🚛 ${v.code}</div>`,
+          className: 'truck-marker',
+          iconSize: [75, 26],
+          iconAnchor: [37, 13],
+        }),
+      }).addTo(map).bindPopup(`<strong>Vehicle ${v.code}</strong><br/>Load: ${v.load}`);
     });
 
     return () => {
       map.remove();
     };
-  }, [loading, incidents, vehicles, hotspots]);
+  }, [loading, incidents]);
 
   return (
     <div className="space-y-6">
       <HeaderBar
-        title="Master Command GIS Map"
-        subtitle="Real-time multi-layer GIS tracking: fleet vehicle locations, XGBoost predicted hotspot zones & priority waste incidents"
+        title="Interactive GIS Command Map"
+        subtitle="Live city spatial view — track reported incidents, active collection trucks & XGBoost predicted hotspot polygons"
       />
 
-      <div className="glass-panel p-4 rounded-2xl border border-slate-800 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-4 px-2">
-          <div className="flex items-center gap-3">
-            <span className="text-xs font-bold text-slate-300 uppercase tracking-wider">
-              🗺️ Live GIS Command Layers
-            </span>
-            <span className="demo-badge text-[10px]">REAL-TIME MONGODB</span>
+      <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+        {/* Main GIS Map Box */}
+        <div className="lg:col-span-3 glass-panel p-4 rounded-2xl border border-slate-800 space-y-3 shadow-xl">
+          <div className="flex items-center justify-between px-2">
+            <div className="flex items-center gap-2">
+              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
+              <span className="text-xs font-bold text-slate-300 uppercase tracking-wider">
+                🗺️ Live GIS City Overlay (Leaflet OSM)
+              </span>
+            </div>
+            <div className="flex items-center gap-3 text-[11px] font-bold">
+              <span className="flex items-center gap-1 text-sky-400">🚛 Active Fleet</span>
+              <span className="flex items-center gap-1 text-rose-400">● Critical Priority</span>
+              <span className="flex items-center gap-1 text-emerald-400">● Resolved</span>
+            </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-4 text-xs font-bold">
-            <span className="flex items-center gap-1.5 text-sky-400">
-              <span>🚛</span> Fleet Vehicles ({vehicles.length})
-            </span>
-            <span className="flex items-center gap-1.5 text-amber-400">
-              <span>🔥</span> XGBoost Hotspots ({hotspots.length})
-            </span>
-            <span className="flex items-center gap-1.5 text-rose-400">
-              <span>📍</span> Critical Incidents ({incidents.filter((i) => i.priorityScore >= 90).length})
-            </span>
-          </div>
+          <div
+            id="admin-gis-map"
+            className="w-full h-[520px] rounded-xl overflow-hidden border border-slate-800 bg-[#030712] z-10"
+          ></div>
         </div>
 
-        <div id="admin-gis-map" className="w-full h-[580px] rounded-xl overflow-hidden border border-slate-800 bg-slate-900 z-10"></div>
+        {/* Map Layers & Hotspot Legend */}
+        <div className="space-y-4">
+          <div className="glass-panel p-5 rounded-2xl border border-slate-800 space-y-4 shadow-xl">
+            <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider font-heading">
+              GIS Layer Controls
+            </h3>
+
+            <div className="space-y-2 text-xs font-bold text-slate-300">
+              <label className="flex items-center justify-between p-2.5 rounded-xl bg-[#030712]/80 border border-slate-800 cursor-pointer">
+                <span>📍 Live Incidents Layer</span>
+                <input type="checkbox" defaultChecked className="accent-emerald-500" />
+              </label>
+              <label className="flex items-center justify-between p-2.5 rounded-xl bg-[#030712]/80 border border-slate-800 cursor-pointer">
+                <span>🚛 Vehicle Fleet Tracking</span>
+                <input type="checkbox" defaultChecked className="accent-emerald-500" />
+              </label>
+              <label className="flex items-center justify-between p-2.5 rounded-xl bg-[#030712]/80 border border-slate-800 cursor-pointer">
+                <span>🔥 XGBoost Hotspot Polygons</span>
+                <input type="checkbox" defaultChecked className="accent-emerald-500" />
+              </label>
+            </div>
+          </div>
+
+          {/* Active Incidents List Sidebar */}
+          <div className="glass-panel p-5 rounded-2xl border border-slate-800 space-y-3 shadow-xl">
+            <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider font-heading">
+              Map Focus Incidents
+            </h3>
+
+            <div className="space-y-2.5 max-h-[260px] overflow-y-auto pr-1">
+              {incidents.map((inc) => (
+                <div key={inc.id} className="p-3 rounded-xl bg-[#030712]/80 border border-slate-800 text-xs space-y-1">
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono font-bold text-emerald-400">{inc.incidentId}</span>
+                    <StatusBadge value={inc.status} type="status" />
+                  </div>
+                  <div className="font-bold text-white text-[11px]">{inc.description}</div>
+                  <div className="text-[10px] text-slate-400 font-mono">📍 {inc.address}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );

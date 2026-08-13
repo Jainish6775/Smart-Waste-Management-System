@@ -110,10 +110,10 @@ export default function MyReports() {
             <button
               key={st}
               onClick={() => setFilterStatus(st)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
                 filterStatus === st
                   ? 'bg-emerald-500 text-slate-950 shadow-md shadow-emerald-950/40'
-                  : 'bg-slate-900 hover:bg-slate-800 text-slate-400 border border-slate-800'
+                  : 'bg-[#030712] hover:bg-slate-900 text-slate-400 border border-slate-800'
               }`}
             >
               {st}
@@ -123,7 +123,7 @@ export default function MyReports() {
 
         <Link
           to="/citizen/report"
-          className="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 text-white font-bold text-xs shadow-md shadow-emerald-950 transition-all flex items-center gap-1.5"
+          className="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-white font-bold text-xs shadow-md shadow-emerald-950 transition-all flex items-center gap-1.5"
         >
           <span>📸 Report Waste Issue</span>
           <span>→</span>
@@ -146,7 +146,7 @@ export default function MyReports() {
           </p>
           <Link
             to="/citizen/report"
-            className="inline-block px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs"
+            className="inline-block px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-md shadow-emerald-950/50"
           >
             Submit a Waste Report Now
           </Link>
@@ -156,7 +156,7 @@ export default function MyReports() {
           {filteredReports.map((report) => (
             <div
               key={report.id}
-              className="glass-panel p-6 rounded-2xl border border-slate-800 hover:border-slate-700 transition-all space-y-4"
+              className="glass-panel p-6 rounded-2xl border border-slate-800 hover:border-emerald-500/30 transition-all space-y-4 shadow-xl"
             >
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-800/80">
                 <div className="flex items-start gap-4">
@@ -183,7 +183,7 @@ export default function MyReports() {
 
               {/* Details & AI Score */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-                <div className="p-3 rounded-xl bg-slate-900/80 border border-slate-800/80">
+                <div className="p-3 rounded-xl bg-[#030712]/80 border border-slate-800/80">
                   <span className="text-slate-400 font-semibold block mb-0.5">AI Severity</span>
                   <div className="flex items-center gap-2">
                     <StatusBadge value={report.severity || 'HIGH'} type="priority" />
@@ -193,14 +193,14 @@ export default function MyReports() {
                   </div>
                 </div>
 
-                <div className="p-3 rounded-xl bg-slate-900/80 border border-slate-800/80">
+                <div className="p-3 rounded-xl bg-[#030712]/80 border border-slate-800/80">
                   <span className="text-slate-400 font-semibold block mb-0.5">Priority Score</span>
                   <span className="text-base font-extrabold text-emerald-400 font-heading">
                     {report.priorityScore} / 100
                   </span>
                 </div>
 
-                <div className="p-3 rounded-xl bg-slate-900/80 border border-slate-800/80 flex items-center justify-between">
+                <div className="p-3 rounded-xl bg-[#030712]/80 border border-slate-800/80 flex items-center justify-between">
                   <div>
                     <span className="text-slate-400 font-semibold block mb-0.5">Assigned Truck</span>
                     <span className="text-white font-mono font-bold">
@@ -217,7 +217,7 @@ export default function MyReports() {
               </div>
 
               {report.priorityReasons && report.priorityReasons.length > 0 && (
-                <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800 text-xs text-slate-300">
+                <div className="p-3 rounded-xl bg-[#030712]/90 border border-slate-800 text-xs text-slate-300">
                   <span className="font-semibold text-emerald-400 block mb-1">💡 Explainable Priority Factors:</span>
                   <ul className="list-disc list-inside space-y-0.5 text-[11px] text-slate-400">
                     {report.priorityReasons.map((reason, i) => (

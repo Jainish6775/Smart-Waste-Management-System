@@ -185,7 +185,7 @@ export default function CitizenMap() {
 
           <div
             id="citizen-map"
-            className="w-full h-[450px] rounded-xl overflow-hidden border border-slate-800 bg-slate-900 z-10"
+            className="w-full h-[450px] rounded-xl overflow-hidden border border-slate-800 bg-[#030712] z-10"
           ></div>
         </div>
 
@@ -197,7 +197,7 @@ export default function CitizenMap() {
             {incidents.map((inc) => (
               <div
                 key={inc.id}
-                className="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 space-y-2 hover:border-slate-700 transition-colors"
+                className="p-3.5 rounded-xl bg-[#030712]/80 border border-slate-800 space-y-2 hover:border-emerald-500/30 transition-colors"
               >
                 <div className="flex items-center justify-between">
                   <span className="font-mono text-xs font-bold text-emerald-400">{inc.incidentId}</span>
@@ -210,7 +210,7 @@ export default function CitizenMap() {
                   <span className="font-bold text-emerald-400">Priority: {inc.priorityScore}/100</span>
                   <button
                     onClick={() => handleUpvote(inc.id)}
-                    className="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-400 border border-emerald-500/30 text-[11px] font-bold transition-all flex items-center gap-1"
+                    className="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-400 border border-emerald-500/30 text-[11px] font-bold transition-all flex items-center gap-1 cursor-pointer"
                   >
                     <span>👍 Upvote / Confirm</span>
                     <span className="bg-emerald-500/30 px-1.5 py-0.5 rounded text-[10px]">

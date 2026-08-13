@@ -20,9 +20,9 @@ export function DataTable<T extends { id?: string | number }>({
   onRowClick,
 }: DataTableProps<T>) {
   return (
-    <div className="w-full overflow-x-auto rounded-xl border border-slate-800 bg-slate-900/60">
-      <table className="w-full text-left text-sm text-slate-300">
-        <thead className="bg-slate-800/80 text-xs uppercase font-semibold text-slate-400 border-b border-slate-700">
+    <div className="w-full overflow-x-auto rounded-xl border border-slate-800 bg-[#0b0f19] shadow-xl">
+      <table className="w-full text-left text-sm text-slate-200">
+        <thead className="bg-slate-900/90 text-xs uppercase font-bold text-emerald-400 border-b border-slate-800">
           <tr>
             {columns.map((col, idx) => (
               <th key={idx} className={`px-6 py-3.5 ${col.className || ''}`}>
@@ -31,7 +31,7 @@ export function DataTable<T extends { id?: string | number }>({
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-800">
+        <tbody className="divide-y divide-slate-800/80">
           {data.length === 0 ? (
             <tr>
               <td colSpan={columns.length} className="px-6 py-8 text-center text-slate-500 italic">
@@ -43,10 +43,10 @@ export function DataTable<T extends { id?: string | number }>({
               <tr
                 key={row.id || rowIdx}
                 onClick={() => onRowClick && onRowClick(row)}
-                className={`transition-colors ${onRowClick ? 'cursor-pointer hover:bg-slate-800/50' : 'hover:bg-slate-800/30'}`}
+                className={`transition-colors ${onRowClick ? 'cursor-pointer hover:bg-slate-800/50' : 'hover:bg-slate-900/40'}`}
               >
                 {columns.map((col, colIdx) => (
-                  <td key={colIdx} className={`px-6 py-4 font-medium ${col.className || ''}`}>
+                  <td key={colIdx} className={`px-6 py-4 font-semibold text-slate-200 ${col.className || ''}`}>
                     {typeof col.accessor === 'function' ? col.accessor(row) : (row[col.accessor] as React.ReactNode)}
                   </td>
                 ))}

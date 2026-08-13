@@ -43,40 +43,20 @@ cp .env.example .env
 # Edit .env with your MongoDB URI and JWT secret
 ```
 
-### 2. Start Backend
+### 2. Terminal 1: Start All Backend Services
 
 ```bash
-cd backend
-./mvnw spring-boot:run
+./start-backend.sh
 ```
+> Starts AI Service (8001), Optimization Service (8002), and Spring Boot Backend (8080) simultaneously.
 
-### 3. Start Frontend
+### 3. Terminal 2: Start Frontend UI
 
 ```bash
 cd frontend
-npm install
 npm run dev
 ```
-
-### 4. Start AI Service
-
-```bash
-cd ai-service
-python -m venv venv
-source venv/bin/activate
-pip install -r requirements.txt
-uvicorn main:app --port 8001 --reload
-```
-
-### 5. Start Optimization Service
-
-```bash
-cd optimization-service
-python -m venv venv
-source venv/bin/activate
-pip install -r requirements.txt
-uvicorn main:app --port 8002 --reload
-```
+> Starts React Frontend at http://localhost:5173
 
 ## 🔐 Demo Credentials
 

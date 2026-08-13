@@ -62,15 +62,15 @@ export default function ReportDetail() {
   ];
 
   const getStepStatusClass = (stepStatus: string) => {
-    if (!report) return 'bg-slate-800 text-slate-500';
+    if (!report) return 'bg-slate-900 text-slate-500 border-slate-800';
     const statusOrder = ['REPORTED', 'AI_ANALYZED', 'PRIORITIZED', 'ASSIGNED', 'EN_ROUTE', 'COLLECTING', 'RESOLVED', 'VERIFIED', 'CLOSED'];
     const currentIndex = statusOrder.indexOf(report.status);
     const stepIndex = statusOrder.indexOf(stepStatus);
 
     if (stepIndex <= currentIndex) {
-      return 'bg-emerald-500 text-slate-950 font-bold border-emerald-400';
+      return 'bg-emerald-500 text-slate-950 font-bold border-emerald-400 shadow-md shadow-emerald-950/50';
     }
-    return 'bg-slate-900 text-slate-500 border-slate-800';
+    return 'bg-[#030712] text-slate-500 border-slate-800';
   };
 
   return (
@@ -95,7 +95,7 @@ export default function ReportDetail() {
       ) : (
         <div className="space-y-6">
           {/* Status Timeline Bar */}
-          <div className="glass-panel p-6 rounded-2xl border border-slate-800 space-y-4">
+          <div className="glass-panel p-6 rounded-2xl border border-slate-800 space-y-4 shadow-xl">
             <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider font-heading">
               Resolution Lifecycle Timeline
             </h3>
@@ -114,12 +114,12 @@ export default function ReportDetail() {
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {/* Left: Incident Details & Photo */}
-            <div className="lg:col-span-2 glass-panel p-6 rounded-2xl border border-slate-800 space-y-6">
+            <div className="lg:col-span-2 glass-panel p-6 rounded-2xl border border-slate-800 space-y-6 shadow-xl">
               <div className="flex items-center justify-between border-b border-slate-800 pb-4">
                 <div>
                   <span className="font-mono text-xs font-extrabold text-emerald-400">{report.incidentId}</span>
                   <h2 className="text-xl font-extrabold text-white mt-0.5 font-heading">{report.description}</h2>
-                  <p className="text-xs text-slate-400 mt-1">📍 {report.address}</p>
+                  <p className="text-xs text-slate-400 mt-1 font-mono">📍 {report.address}</p>
                 </div>
                 <StatusBadge value={report.status} type="status" />
               </div>
@@ -127,21 +127,21 @@ export default function ReportDetail() {
               {/* Photo Preview */}
               <div>
                 <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block mb-2">Reported Photo</span>
-                <div className="w-full h-56 rounded-xl overflow-hidden bg-slate-900 border border-slate-800">
+                <div className="w-full h-56 rounded-xl overflow-hidden bg-[#030712] border border-slate-800">
                   <img src={report.imageUrl || '/uploads/placeholder.jpg'} alt="Reported Waste" className="w-full h-full object-cover" />
                 </div>
               </div>
 
               {/* Explainable AI Reasons */}
               {report.priorityReasons && report.priorityReasons.length > 0 && (
-                <div className="p-4 rounded-xl bg-slate-900/90 border border-slate-800 space-y-2">
+                <div className="p-4 rounded-xl bg-[#030712]/90 border border-slate-800 space-y-2">
                   <span className="text-xs font-bold text-emerald-400 uppercase tracking-wider block">
                     💡 Explainable Priority Scoring Breakdown:
                   </span>
                   <ul className="space-y-1.5 text-xs text-slate-300">
                     {report.priorityReasons.map((reason, i) => (
                       <li key={i} className="flex items-start gap-2">
-                        <span className="text-emerald-400">✓</span>
+                        <span className="text-emerald-400 font-bold">✓</span>
                         <span>{reason}</span>
                       </li>
                     ))}
@@ -152,30 +152,30 @@ export default function ReportDetail() {
 
             {/* Right: Metrics & Dispatch Info */}
             <div className="space-y-6">
-              <div className="glass-panel p-6 rounded-2xl border border-slate-800 space-y-4">
+              <div className="glass-panel p-6 rounded-2xl border border-slate-800 space-y-4 shadow-xl">
                 <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider font-heading">
                   AI Intelligence Metrics
                 </h3>
 
                 <div className="space-y-3 text-xs">
-                  <div className="flex justify-between items-center p-3 rounded-xl bg-slate-900/80 border border-slate-800">
+                  <div className="flex justify-between items-center p-3 rounded-xl bg-[#030712]/80 border border-slate-800">
                     <span className="text-slate-400 font-semibold">Category</span>
                     <StatusBadge value={report.wasteCategory || report.wasteType || 'MIXED_WASTE'} type="category" />
                   </div>
 
-                  <div className="flex justify-between items-center p-3 rounded-xl bg-slate-900/80 border border-slate-800">
+                  <div className="flex justify-between items-center p-3 rounded-xl bg-[#030712]/80 border border-slate-800">
                     <span className="text-slate-400 font-semibold">Severity</span>
                     <StatusBadge value={report.severity || 'HIGH'} type="priority" />
                   </div>
 
-                  <div className="flex justify-between items-center p-3 rounded-xl bg-slate-900/80 border border-slate-800">
+                  <div className="flex justify-between items-center p-3 rounded-xl bg-[#030712]/80 border border-slate-800">
                     <span className="text-slate-400 font-semibold">Overflow Score</span>
                     <span className="font-mono font-bold text-emerald-400">
                       {Math.round((report.overflowLevel || 0.88) * 100)}%
                     </span>
                   </div>
 
-                  <div className="flex justify-between items-center p-3 rounded-xl bg-slate-900/80 border border-slate-800">
+                  <div className="flex justify-between items-center p-3 rounded-xl bg-[#030712]/80 border border-slate-800">
                     <span className="text-slate-400 font-semibold">Priority Score</span>
                     <span className="text-lg font-extrabold text-emerald-400 font-heading">
                       {report.priorityScore} / 100
@@ -192,27 +192,27 @@ export default function ReportDetail() {
                 <div className="text-sm font-bold text-white">
                   Assigned Vehicle: <span className="font-mono text-emerald-400">{report.assignedVehicleId || 'T101'}</span>
                 </div>
-                <div className="text-xs text-slate-300">
+                <div className="text-xs text-slate-300 font-mono">
                   Route ID: <span className="font-mono">{report.assignedRouteId || 'R-5116'}</span>
                 </div>
-                <div className="text-[11px] text-emerald-400/90 font-semibold">
+                <div className="text-[11px] text-emerald-400 font-bold">
                   ✓ Driver dispatched — expected collection within window
                 </div>
               </div>
 
               {/* Before/After Resolution Verification Card */}
-              <div className="glass-panel p-6 rounded-2xl border border-slate-800 space-y-3">
+              <div className="glass-panel p-6 rounded-2xl border border-slate-800 space-y-3 shadow-xl">
                 <span className="text-xs font-bold text-slate-300 uppercase tracking-wider block">
                   📷 Resolution Verification Evidence
                 </span>
                 <div className="grid grid-cols-2 gap-2 text-center text-[11px]">
-                  <div className="p-2 rounded-lg bg-slate-900 border border-slate-800">
-                    <span className="text-slate-400 block mb-1">Before</span>
-                    <span className="text-rose-400 font-mono font-bold">88% Overflow</span>
+                  <div className="p-2 rounded-lg bg-[#030712] border border-slate-800">
+                    <span className="text-slate-400 block mb-1 font-bold">Before</span>
+                    <span className="text-rose-400 font-mono font-extrabold">88% Overflow</span>
                   </div>
-                  <div className="p-2 rounded-lg bg-slate-900 border border-slate-800">
-                    <span className="text-slate-400 block mb-1">After Cleaned</span>
-                    <span className="text-emerald-400 font-mono font-bold">5% Clear</span>
+                  <div className="p-2 rounded-lg bg-[#030712] border border-slate-800">
+                    <span className="text-slate-400 block mb-1 font-bold">After Cleaned</span>
+                    <span className="text-emerald-400 font-mono font-extrabold">5% Clear</span>
                   </div>
                 </div>
                 <div className="text-[11px] text-emerald-400 font-bold text-center bg-emerald-950/40 py-1.5 rounded-lg border border-emerald-500/30">
