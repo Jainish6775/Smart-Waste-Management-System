@@ -1,0 +1,60 @@
+# ============================================================
+# NIRVANA - Spring Boot Configuration
+# ============================================================
+
+spring:
+  application:
+    name: nirvana
+
+  # MongoDB Configuration
+  data:
+    mongodb:
+      uri: ${MONGODB_URI:mongodb://localhost:27017/nirvana}
+      database: ${MONGODB_DATABASE:nirvana}
+
+  # File Upload Limits
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 15MB
+
+
+
+# Server Configuration
+server:
+  port: ${SERVER_PORT:8080}
+
+# JWT Configuration
+app:
+  jwt:
+    secret: ${JWT_SECRET:nirvana-dev-secret-key-change-in-production-minimum-32-chars}
+    expiration-ms: ${JWT_EXPIRATION_MS:86400000}
+
+  # CORS
+  cors:
+    allowed-origins: ${FRONTEND_URL:http://localhost:5173}
+
+  # File Storage
+  storage:
+    mode: ${STORAGE_MODE:LOCAL}
+    upload-dir: ${UPLOAD_DIR:./uploads}
+
+  # External Services
+  ai-service:
+    url: ${AI_SERVICE_URL:http://localhost:8001}
+    mode: ${AI_MODE:DEMO_MODEL}
+
+  optimization-service:
+    url: ${OPTIMIZATION_SERVICE_URL:http://localhost:8002}
+    routing-mode: ${ROUTING_MODE:DEMO_DISTANCE_MATRIX}
+
+  # GPS
+  gps:
+    mode: ${GPS_MODE:SIMULATED}
+
+# Logging
+logging:
+  level:
+    com.nirvana.wastewise: DEBUG
+    org.springframework.data.mongodb: INFO
+    org.springframework.security: INFO
