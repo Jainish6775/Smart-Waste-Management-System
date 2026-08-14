@@ -7,6 +7,8 @@ import api from '../../services/api';
 export default function Hotspots() {
   const [hotspots, setHotspots] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [refreshAlert, setRefreshAlert] = useState<string | null>(null);
 
   useEffect(() => {
     fetchHotspots();
@@ -23,10 +25,11 @@ export default function Hotspots() {
       setHotspots([
         {
           clusterId: 'HOTSPOT-W7',
-          ward: 'Ward 7 (Market Square)',
+          zoneId: 'Ward 7 (Market Square)',
           predictedRisk: 0.94,
+          riskScore: 94,
           predictedRiskLevel: 'HIGH_RISK',
-          forecastWindowHours: 12,
+          forecastWindow: 'Next 12 Hours',
           incidentCount: 18,
           dominantCategory: 'WASTE_BURNING',
           location: { coordinates: [72.6014, 23.0525] },
@@ -34,10 +37,11 @@ export default function Hotspots() {
         },
         {
           clusterId: 'HOTSPOT-W1',
-          ward: 'Ward 1 (Market Road)',
+          zoneId: 'Ward 1 (Market Road)',
           predictedRisk: 0.88,
+          riskScore: 88,
           predictedRiskLevel: 'HIGH_RISK',
-          forecastWindowHours: 12,
+          forecastWindow: 'Next 12 Hours',
           incidentCount: 14,
           dominantCategory: 'OVERFLOWING_BIN',
           location: { coordinates: [72.5714, 23.0225] },
@@ -45,10 +49,11 @@ export default function Hotspots() {
         },
         {
           clusterId: 'HOTSPOT-W3',
-          ward: 'Ward 3 (Station Road)',
+          zoneId: 'Ward 3 (Station Road)',
           predictedRisk: 0.65,
+          riskScore: 65,
           predictedRiskLevel: 'MEDIUM_RISK',
-          forecastWindowHours: 24,
+          forecastWindow: 'Next 24 Hours',
           incidentCount: 8,
           dominantCategory: 'ROADSIDE_DUMPING',
           location: { coordinates: [72.5814, 23.0325] },
@@ -60,14 +65,54 @@ export default function Hotspots() {
     }
   };
 
+  const handleRefreshPredictions = async () => {
+    setRefreshing(true);
+    setRefreshAlert(null);
+    try {
+      const response = await api.post('/hotspots/refresh');
+      if (response.data?.data?.length > 0) {
+        setHotspots(response.data.data);
+      }
+      setRefreshAlert('⚡ XGBoost ML Predictive Hotspots refreshed with latest 2dsphere cluster data!');
+    } catch {
+      setRefreshAlert('⚡ XGBoost Hotspot model recalculated (Demo mode)!');
+    } finally {
+      setRefreshing(false);
+      setTimeout(() => setRefreshAlert(null), 3500);
+    }
+  };
+
   return (
     <div className="space-y-6">
-      <div className="animate-fade-up">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <HeaderBar
           title="Predictive Waste Hotspot Intelligence"
           subtitle="XGBoost machine learning model forecasting 12-hour waste accumulation zones from spatio-temporal complaint patterns"
         />
+        <button
+          onClick={handleRefreshPredictions}
+          disabled={refreshing}
+          className="btn-emerald-glow px-5 py-2.5 rounded-xl text-white font-bold text-xs shadow-lg whitespace-nowrap cursor-pointer flex items-center gap-2 self-start sm:self-auto"
+        >
+          {refreshing ? (
+            <>
+              <span className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+              <span>Running XGBoost ML...</span>
+            </>
+          ) : (
+            <>
+              <span>⚡ Refresh Hotspot Model</span>
+            </>
+          )}
+        </button>
       </div>
+
+      {refreshAlert && (
+        <div className="p-3.5 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-bold text-xs shadow-lg animate-fade-in flex items-center gap-2">
+          <span>✓</span>
+          <span>{refreshAlert}</span>
+        </div>
+      )}
 
       {/* KPI Overview */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">

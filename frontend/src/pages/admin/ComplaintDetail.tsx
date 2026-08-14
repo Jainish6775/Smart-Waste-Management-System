@@ -11,6 +11,8 @@ export default function ComplaintDetail() {
   const [complaint, setComplaint] = useState<Complaint | null>(null);
   const [loading, setLoading] = useState(true);
   const [actionMessage, setActionMessage] = useState<string | null>(null);
+  const [selectedVehicle, setSelectedVehicle] = useState('T101');
+  const [statusUpdating, setStatusUpdating] = useState(false);
 
   useEffect(() => {
     if (id) fetchComplaintDetail(id);
@@ -19,8 +21,16 @@ export default function ComplaintDetail() {
   const fetchComplaintDetail = async (incidentId: string) => {
     setLoading(true);
     try {
-      const response = await api.get(`/incidents/${incidentId}`);
+      let response;
+      try {
+        response = await api.get(`/complaints/${incidentId}`);
+      } catch {
+        response = await api.get(`/incidents/${incidentId}`);
+      }
       setComplaint(response.data?.data || null);
+      if (response.data?.data?.assignedVehicleId) {
+        setSelectedVehicle(response.data.data.assignedVehicleId);
+      }
     } catch (err) {
       console.error('Could not fetch incident detail', err);
       // Fallback demo incident
@@ -56,12 +66,30 @@ export default function ComplaintDetail() {
   const handleDispatchVehicle = async () => {
     setActionMessage(null);
     try {
-      await api.post(`/incidents/${id}/assign`, { vehicleId: 'T101' });
-      setActionMessage('🚛 Vehicle T101 assigned & dispatched to INC-1026!');
-      if (complaint) setComplaint({ ...complaint, status: 'ASSIGNED', assignedVehicleId: 'T101' });
+      await api.post(`/incidents/${id}/assign`, {
+        vehicleId: selectedVehicle,
+        driverId: selectedVehicle === 'T101' ? 'driver@nirvana.demo' : 'driver2@nirvana.demo',
+        routeId: selectedVehicle === 'T101' ? 'R-1001' : 'R-1002',
+      });
+      setActionMessage(`🚛 Vehicle ${selectedVehicle} assigned & dispatched to ${complaint?.incidentId || id}!`);
+      if (complaint) setComplaint({ ...complaint, status: 'ASSIGNED', assignedVehicleId: selectedVehicle });
     } catch {
-      setActionMessage('🚛 Vehicle T101 assigned & dispatched (Demo)!');
-      if (complaint) setComplaint({ ...complaint, status: 'ASSIGNED', assignedVehicleId: 'T101' });
+      setActionMessage(`🚛 Vehicle ${selectedVehicle} assigned & dispatched (Demo mode)!`);
+      if (complaint) setComplaint({ ...complaint, status: 'ASSIGNED', assignedVehicleId: selectedVehicle });
+    }
+  };
+
+  const handleUpdateStatus = async (newStatus: string) => {
+    setStatusUpdating(true);
+    try {
+      await api.patch(`/incidents/${id}/status`, { status: newStatus });
+      setActionMessage(`Status updated to ${newStatus}`);
+      if (complaint) setComplaint({ ...complaint, status: newStatus as any });
+    } catch {
+      setActionMessage(`Status updated to ${newStatus} (Demo mode)`);
+      if (complaint) setComplaint({ ...complaint, status: newStatus as any });
+    } finally {
+      setStatusUpdating(false);
     }
   };
 
@@ -74,13 +102,14 @@ export default function ComplaintDetail() {
       </div>
 
       <HeaderBar
-        title={`Incident Inspection: ${id}`}
+        title={`Incident Inspection: ${complaint?.incidentId || id}`}
         subtitle="Full AI Computer Vision analysis, explainable priority factors & vehicle dispatch controls"
       />
 
       {actionMessage && (
-        <div className="p-4 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-bold text-xs shadow-lg">
-          {actionMessage}
+        <div className="p-4 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-bold text-xs shadow-lg animate-fade-in flex items-center gap-2">
+          <span>✓</span>
+          <span>{actionMessage}</span>
         </div>
       )}
 
@@ -96,7 +125,7 @@ export default function ComplaintDetail() {
           <div className="lg:col-span-2 glass-panel p-6 rounded-2xl border border-slate-800 space-y-6 shadow-xl">
             <div className="flex items-center justify-between border-b border-slate-800 pb-4">
               <div>
-                <span className="font-mono text-xs font-extrabold text-emerald-400">{complaint.incidentId}</span>
+                <span className="font-mono text-xs font-extrabold text-emerald-400">{complaint.incidentId || complaint.id}</span>
                 <h2 className="text-xl font-extrabold text-white mt-0.5 font-heading">{complaint.description}</h2>
                 <p className="text-xs text-slate-400 mt-1 font-mono">📍 {complaint.address}</p>
               </div>
@@ -159,20 +188,53 @@ export default function ComplaintDetail() {
                 </div>
               </div>
 
-              {/* Action Buttons */}
-              <div className="pt-4 border-t border-slate-800 space-y-2">
+              {/* Status Update Dropdown */}
+              <div className="pt-3 border-t border-slate-800 space-y-2">
+                <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider">
+                  Update Lifecycle Status
+                </label>
+                <select
+                  disabled={statusUpdating}
+                  value={complaint.status}
+                  onChange={(e) => handleUpdateStatus(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl bg-[#030712] border border-slate-700 text-white text-xs font-bold focus:outline-none focus:border-emerald-500"
+                >
+                  <option value="REPORTED">REPORTED</option>
+                  <option value="ASSIGNED">ASSIGNED</option>
+                  <option value="IN_PROGRESS">IN_PROGRESS</option>
+                  <option value="COLLECTED">COLLECTED</option>
+                  <option value="RESOLVED">RESOLVED</option>
+                  <option value="CLOSED">CLOSED</option>
+                </select>
+              </div>
+
+              {/* Vehicle Dispatch Controls */}
+              <div className="pt-3 border-t border-slate-800 space-y-2">
+                <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider">
+                  Select Dispatch Vehicle
+                </label>
+                <select
+                  value={selectedVehicle}
+                  onChange={(e) => setSelectedVehicle(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl bg-[#030712] border border-slate-700 text-white text-xs font-bold focus:outline-none focus:border-emerald-500"
+                >
+                  <option value="T101">🚛 Vehicle T101 (Compactor 5T - driver@nirvana.demo)</option>
+                  <option value="T102">🚛 Vehicle T102 (Mini Tipper 3T - driver2@nirvana.demo)</option>
+                  <option value="T103">🚛 Vehicle T103 (Secondary Tipper 3T - driver3@nirvana.demo)</option>
+                </select>
+
                 <button
                   onClick={handleDispatchVehicle}
-                  className="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-white font-bold text-xs shadow-lg shadow-emerald-950/60 transition-all cursor-pointer"
+                  className="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-white font-bold text-xs shadow-lg shadow-emerald-950/60 transition-all cursor-pointer mt-1"
                 >
-                  🚛 Dispatch Vehicle T101 Now
+                  🚛 Dispatch {selectedVehicle} to Incident
                 </button>
 
                 <button
                   onClick={() => navigate('/admin/routes')}
                   className="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs border border-slate-700 transition-colors cursor-pointer"
                 >
-                  ⚡ Re-Optimize Route with OR-Tools
+                  ⚡ Re-Optimize Route with OR-Tools →
                 </button>
               </div>
             </div>

@@ -141,7 +141,7 @@ export default function AdminDashboard() {
       header: 'Action',
       accessor: (row: Complaint) => (
         <Link
-          to={`/admin/complaints/${row.incidentId}`}
+          to={`/admin/complaints/${row.id || row.incidentId}`}
           className="px-3.5 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-400 border border-emerald-500/40 text-xs font-extrabold transition-all hover:scale-105 hover:shadow-md hover:shadow-emerald-950/40"
         >
           Inspect →

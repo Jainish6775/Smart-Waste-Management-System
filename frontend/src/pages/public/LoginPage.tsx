@@ -4,39 +4,84 @@ import { useAuth } from '../../context/AuthContext';
 import type { UserRole } from '../../types';
 
 export default function LoginPage() {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
   const [role, setRole] = useState<UserRole>('CITIZEN');
-  const { login } = useAuth();
+  const [email, setEmail] = useState('citizen@nirvana.demo');
+  const [password, setPassword] = useState('password123');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [isBackendOffline, setIsBackendOffline] = useState(false);
+  const { loginWithCredentials, loginDemo } = useAuth();
   const navigate = useNavigate();
 
-  const handleLoginSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleRoleSelect = (selectedRole: UserRole) => {
+    setRole(selectedRole);
+    setError(null);
+    setIsBackendOffline(false);
+    if (selectedRole === 'CITIZEN') {
+      setEmail('citizen@nirvana.demo');
+      setPassword('password123');
+    } else if (selectedRole === 'ADMIN') {
+      setEmail('admin@nirvana.demo');
+      setPassword('password123');
+    } else if (selectedRole === 'DRIVER') {
+      setEmail('driver@nirvana.demo');
+      setPassword('password123');
+    }
+  };
 
-    const roleUsers: Record<UserRole, { name: string; email: string }> = {
-      CITIZEN: { name: 'Demo Citizen', email: email || 'citizen@nirvana.demo' },
-      ADMIN: { name: 'Demo Admin', email: email || 'admin@nirvana.demo' },
-      DRIVER: { name: 'Demo Driver', email: email || 'driver@nirvana.demo' },
-    };
-
-    const userObj = {
-      id: `usr_${role.toLowerCase()}`,
-      name: roleUsers[role].name,
-      email: roleUsers[role].email,
-      role: role,
-      status: 'ACTIVE',
-      createdAt: new Date().toISOString(),
-    };
-
-    login('jwt_token_demo_' + role, userObj);
-
+  const handleDemoSignIn = () => {
+    const user = loginDemo(role, email);
     const redirectMap: Record<UserRole, string> = {
       CITIZEN: '/citizen/dashboard',
       ADMIN: '/admin/dashboard',
       DRIVER: '/driver/dashboard',
     };
+    navigate(redirectMap[user.role || role] || '/citizen/dashboard');
+  };
 
-    navigate(redirectMap[role]);
+  const handleLoginSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email || !password) {
+      setError('Please enter your email and password.');
+      return;
+    }
+
+    setLoading(true);
+    setError(null);
+    setIsBackendOffline(false);
+
+    try {
+      const user = await loginWithCredentials(email.trim(), password);
+      const userRole = (user.role || role).toUpperCase() as UserRole;
+
+      const redirectMap: Record<UserRole, string> = {
+        CITIZEN: '/citizen/dashboard',
+        ADMIN: '/admin/dashboard',
+        DRIVER: '/driver/dashboard',
+      };
+
+      navigate(redirectMap[userRole] || '/citizen/dashboard');
+    } catch (err: any) {
+      const is502OrNetwork =
+        err.response?.status === 502 ||
+        err.code === 'ERR_NETWORK' ||
+        err.code === 'ECONNREFUSED' ||
+        !err.response;
+
+      if (is502OrNetwork) {
+        setIsBackendOffline(true);
+        setError('Backend server (localhost:8080) is not running or unreachable.');
+      } else {
+        const msg =
+          err.response?.data?.message ||
+          err.response?.data?.error ||
+          err.message ||
+          'Authentication failed. Please check your credentials.';
+        setError(msg);
+      }
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -44,7 +89,7 @@ export default function LoginPage() {
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-emerald-500/10 blur-[100px] rounded-full pointer-events-none"></div>
 
       <div className="bg-[#0b0f19] w-full max-w-md p-8 rounded-2xl border border-emerald-500/30 shadow-2xl relative z-10">
-        <div className="text-center mb-8">
+        <div className="text-center mb-6">
           <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-400 mx-auto flex items-center justify-center text-2xl shadow-lg shadow-emerald-500/20 text-white mb-3">
             🌿
           </div>
@@ -52,17 +97,41 @@ export default function LoginPage() {
           <p className="text-xs text-slate-400 mt-1">Sign in to NIRVANA Smart City Portal</p>
         </div>
 
+        {error && (
+          <div className="mb-4 p-3.5 rounded-xl bg-red-950/40 border border-red-500/40 text-red-300 text-xs space-y-2 animate-shake">
+            <div className="flex items-center gap-2">
+              <span className="text-base">⚠️</span>
+              <span>{error}</span>
+            </div>
+            {isBackendOffline && (
+              <div className="pt-2 border-t border-red-500/20 flex items-center justify-between">
+                <span className="text-[11px] text-slate-300">Teammate working on backend?</span>
+                <button
+                  type="button"
+                  onClick={handleDemoSignIn}
+                  className="px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-[11px] transition-all cursor-pointer shadow"
+                >
+                  ⚡ Use Demo Mode
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+
         <form onSubmit={handleLoginSubmit} className="space-y-4">
           <div>
-            <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">
-              Select User Role
-            </label>
+            <div className="flex items-center justify-between mb-1.5">
+              <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider">
+                Select Account Role
+              </label>
+              <span className="text-[10px] text-emerald-400 font-mono">Quick Switch</span>
+            </div>
             <div className="grid grid-cols-3 gap-2">
               {(['CITIZEN', 'ADMIN', 'DRIVER'] as UserRole[]).map((r) => (
                 <button
                   type="button"
                   key={r}
-                  onClick={() => setRole(r)}
+                  onClick={() => handleRoleSelect(r)}
                   className={`py-2 px-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
                     role === r
                       ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/40 shadow-sm shadow-emerald-950'
@@ -81,9 +150,10 @@ export default function LoginPage() {
             </label>
             <input
               type="email"
+              required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder={`${role.toLowerCase()}@nirvana.demo`}
+              placeholder="user@nirvana.demo"
               className="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-slate-800 text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 text-sm font-medium"
             />
           </div>
@@ -94,6 +164,7 @@ export default function LoginPage() {
             </label>
             <input
               type="password"
+              required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
@@ -101,12 +172,31 @@ export default function LoginPage() {
             />
           </div>
 
-          <button
-            type="submit"
-            className="w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-white font-bold text-sm shadow-lg shadow-emerald-950/60 transition-all transform hover:-translate-y-0.5 mt-2 cursor-pointer"
-          >
-            Sign In as {role}
-          </button>
+          <div className="space-y-2 pt-1">
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 disabled:opacity-50 text-white font-bold text-sm shadow-lg shadow-emerald-950/60 transition-all transform hover:-translate-y-0.5 cursor-pointer flex items-center justify-center gap-2"
+            >
+              {loading ? (
+                <>
+                  <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+                  <span>Connecting to Backend...</span>
+                </>
+              ) : (
+                <span>Sign In with Backend API</span>
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={handleDemoSignIn}
+              className="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 hover:border-emerald-500/40 text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5"
+            >
+              <span>⚡</span>
+              <span>Instant Demo Sign In as {role} (Offline Mode)</span>
+            </button>
+          </div>
         </form>
 
         <div className="mt-6 pt-6 border-t border-slate-800 text-center">
@@ -117,8 +207,8 @@ export default function LoginPage() {
             </Link>
           </p>
           <div className="mt-3 flex items-center justify-center gap-1.5 text-[11px] text-slate-500">
-            <span className="demo-badge">DEMO MODE</span>
-            <span>Any password accepted for testing</span>
+            <span className="demo-badge">DUAL-MODE</span>
+            <span>Supports Live Spring Boot API or Instant Demo Mode</span>
           </div>
         </div>
       </div>

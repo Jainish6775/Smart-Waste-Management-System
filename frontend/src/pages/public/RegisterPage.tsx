@@ -7,31 +7,78 @@ export default function RegisterPage() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [phone, setPhone] = useState('');
   const [role, setRole] = useState<UserRole>('CITIZEN');
-  const { login } = useAuth();
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [isBackendOffline, setIsBackendOffline] = useState(false);
+  const { registerUser, loginDemo } = useAuth();
   const navigate = useNavigate();
 
-  const handleRegisterSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-
-    const newUser = {
-      id: `usr_${Date.now()}`,
-      name: name || 'Demo User',
-      email: email || 'user@nirvana.demo',
-      role: role,
-      status: 'ACTIVE',
-      createdAt: new Date().toISOString(),
-    };
-
-    login('jwt_token_demo_registered', newUser);
-
+  const handleDemoRegister = () => {
+    const user = loginDemo(role, email, name);
     const redirectMap: Record<UserRole, string> = {
       CITIZEN: '/citizen/dashboard',
       ADMIN: '/admin/dashboard',
       DRIVER: '/driver/dashboard',
     };
+    navigate(redirectMap[user.role || role] || '/citizen/dashboard');
+  };
 
-    navigate(redirectMap[role]);
+  const handleRegisterSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!name || !email || !password) {
+      setError('Please fill in all required fields.');
+      return;
+    }
+
+    if (password.length < 6) {
+      setError('Password must be at least 6 characters.');
+      return;
+    }
+
+    setLoading(true);
+    setError(null);
+    setIsBackendOffline(false);
+
+    try {
+      const user = await registerUser({
+        name: name.trim(),
+        email: email.trim(),
+        password,
+        role,
+        phone: phone.trim() || undefined,
+      });
+
+      const userRole = (user.role || role).toUpperCase() as UserRole;
+      const redirectMap: Record<UserRole, string> = {
+        CITIZEN: '/citizen/dashboard',
+        ADMIN: '/admin/dashboard',
+        DRIVER: '/driver/dashboard',
+      };
+
+      navigate(redirectMap[userRole] || '/citizen/dashboard');
+    } catch (err: any) {
+      const is502OrNetwork =
+        err.response?.status === 502 ||
+        err.code === 'ERR_NETWORK' ||
+        err.code === 'ECONNREFUSED' ||
+        !err.response;
+
+      if (is502OrNetwork) {
+        setIsBackendOffline(true);
+        setError('Backend server (localhost:8080) is not running or unreachable.');
+      } else {
+        const msg =
+          err.response?.data?.message ||
+          err.response?.data?.error ||
+          err.message ||
+          'Registration failed. Please try again with different credentials.';
+        setError(msg);
+      }
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -46,6 +93,27 @@ export default function RegisterPage() {
           <h2 className="text-2xl font-extrabold text-white font-heading">Create Account</h2>
           <p className="text-xs text-slate-400 mt-1">Join the NIRVANA Smart Waste Network</p>
         </div>
+
+        {error && (
+          <div className="mb-4 p-3.5 rounded-xl bg-red-950/40 border border-red-500/40 text-red-300 text-xs space-y-2 animate-shake">
+            <div className="flex items-center gap-2">
+              <span className="text-base">⚠️</span>
+              <span>{error}</span>
+            </div>
+            {isBackendOffline && (
+              <div className="pt-2 border-t border-red-500/20 flex items-center justify-between">
+                <span className="text-[11px] text-slate-300">Teammate working on backend?</span>
+                <button
+                  type="button"
+                  onClick={handleDemoRegister}
+                  className="px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-[11px] transition-all cursor-pointer shadow"
+                >
+                  ⚡ Use Demo Mode
+                </button>
+              </div>
+            )}
+          </div>
+        )}
 
         <form onSubmit={handleRegisterSubmit} className="space-y-4">
           <div>
@@ -72,7 +140,7 @@ export default function RegisterPage() {
 
           <div>
             <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">
-              Full Name
+              Full Name *
             </label>
             <input
               type="text"
@@ -86,7 +154,7 @@ export default function RegisterPage() {
 
           <div>
             <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">
-              Email Address
+              Email Address *
             </label>
             <input
               type="email"
@@ -100,7 +168,20 @@ export default function RegisterPage() {
 
           <div>
             <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">
-              Password
+              Phone Number (Optional)
+            </label>
+            <input
+              type="tel"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              placeholder="+91-9876543210"
+              className="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-slate-800 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-emerald-500 font-medium"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">
+              Password *
             </label>
             <input
               type="password"
@@ -114,9 +195,17 @@ export default function RegisterPage() {
 
           <button
             type="submit"
-            className="w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-white font-bold text-sm shadow-lg shadow-emerald-950/60 transition-all transform hover:-translate-y-0.5 mt-2 cursor-pointer"
+            disabled={loading}
+            className="w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 disabled:opacity-50 text-white font-bold text-sm shadow-lg shadow-emerald-950/60 transition-all transform hover:-translate-y-0.5 mt-2 cursor-pointer flex items-center justify-center gap-2"
           >
-            Register Account
+            {loading ? (
+              <>
+                <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+                <span>Creating Account...</span>
+              </>
+            ) : (
+              <span>Register as {role}</span>
+            )}
           </button>
         </form>
 

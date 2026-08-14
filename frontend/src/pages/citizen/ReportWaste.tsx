@@ -114,31 +114,47 @@ export default function ReportWaste() {
             <StatusBadge value={result.status} type="status" />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            {[
-              {
-                label: 'Waste Category',
-                content: <div className="text-lg font-bold text-white mt-1 capitalize">{result.wasteType?.replace(/_/g, ' ')}</div>,
-              },
-              {
-                label: 'AI Severity & Overflow',
-                content: (
-                  <div className="flex items-center gap-2 mt-1">
-                    <StatusBadge value={result.severity || 'HIGH'} type="priority" />
-                    <span className="text-sm font-mono text-emerald-400 font-bold">{Math.round((result.overflowLevel || 0.88) * 100)}%</span>
-                  </div>
-                ),
-              },
-              {
-                label: 'Priority Score',
-                content: <div className="text-2xl font-extrabold text-emerald-400 mt-1 font-heading animate-counter">{result.priorityScore} / 100</div>,
-              },
-            ].map((item, idx) => (
-              <div key={item.label} className={`animate-fade-up stagger-${idx + 1} p-4 rounded-xl bg-[#030712]/80 border border-slate-800 hover:border-emerald-500/30 transition-colors`}>
-                <span className="text-xs text-slate-400 font-semibold">{item.label}</span>
-                {item.content}
+          {/* Uploaded image and AI Highlights */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {(imagePreview || result.imageUrl) && (
+              <div className="md:col-span-1 rounded-xl overflow-hidden border border-slate-800 bg-[#030712] relative h-44">
+                <img
+                  src={imagePreview || result.imageUrl}
+                  alt="Incident Waste"
+                  className="w-full h-full object-cover"
+                />
+                <span className="absolute bottom-2 left-2 text-[10px] font-bold bg-black/70 text-emerald-400 px-2 py-0.5 rounded backdrop-blur-sm border border-emerald-500/30">
+                  UPLOADED EVIDENCE
+                </span>
               </div>
-            ))}
+            )}
+
+            <div className={`${(imagePreview || result.imageUrl) ? 'md:col-span-2' : 'md:col-span-3'} grid grid-cols-1 sm:grid-cols-3 gap-3`}>
+              {[
+                {
+                  label: 'Waste Category',
+                  content: <div className="text-base font-bold text-white mt-1 capitalize">{result.wasteType?.replace(/_/g, ' ') || result.wasteCategory?.replace(/_/g, ' ')}</div>,
+                },
+                {
+                  label: 'AI Severity & Overflow',
+                  content: (
+                    <div className="flex items-center gap-2 mt-1">
+                      <StatusBadge value={result.severity || 'HIGH'} type="priority" />
+                      <span className="text-sm font-mono text-emerald-400 font-bold">{Math.round((result.overflowLevel || 0.88) * 100)}%</span>
+                    </div>
+                  ),
+                },
+                {
+                  label: 'Priority Score',
+                  content: <div className="text-2xl font-extrabold text-emerald-400 mt-1 font-heading animate-counter">{result.priorityScore} / 100</div>,
+                },
+              ].map((item, idx) => (
+                <div key={item.label} className={`animate-fade-up stagger-${idx + 1} p-3.5 rounded-xl bg-[#030712]/80 border border-slate-800 hover:border-emerald-500/30 transition-colors`}>
+                  <span className="text-xs text-slate-400 font-semibold">{item.label}</span>
+                  {item.content}
+                </div>
+              ))}
+            </div>
           </div>
 
           {/* Explainable Priority Reasons */}
@@ -165,19 +181,33 @@ export default function ReportWaste() {
             </div>
           )}
 
-          <div className="flex justify-end gap-3 pt-4 border-t border-slate-800">
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-800">
             <button
-              onClick={() => setResult(null)}
-              className="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold border border-slate-700 transition-all hover:scale-105 cursor-pointer"
+              onClick={() => {
+                setResult(null);
+                setImageFile(null);
+                setImagePreview(null);
+                setDescription('');
+              }}
+              className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold border border-slate-700 transition-all hover:scale-105 cursor-pointer"
             >
-              Report Another Issue
+              + Report Another Issue
             </button>
-            <button
-              onClick={() => navigate('/citizen/dashboard')}
-              className="btn-emerald-glow px-6 py-2.5 rounded-xl text-white text-xs font-bold cursor-pointer"
-            >
-              Go to Dashboard →
-            </button>
+
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => navigate(`/citizen/reports/${result.id || result.incidentId}`)}
+                className="px-4 py-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 text-xs font-bold transition-all cursor-pointer"
+              >
+                View Incident Timeline →
+              </button>
+              <button
+                onClick={() => navigate('/citizen/reports')}
+                className="btn-emerald-glow px-5 py-2.5 rounded-xl text-white text-xs font-bold cursor-pointer"
+              >
+                Go to My Reports
+              </button>
+            </div>
           </div>
         </div>
       ) : (

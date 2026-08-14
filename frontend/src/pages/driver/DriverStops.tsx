@@ -1,60 +1,91 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { HeaderBar } from '../../components/common/HeaderBar';
 import { StatusBadge } from '../../components/common/StatusBadge';
+import api from '../../services/api';
 
 export default function DriverStops() {
-  const [stops, setStops] = useState([
-    {
-      sequence: 1,
-      id: 'INC-1026',
-      category: 'WASTE_BURNING',
-      description: 'Severe roadside dumping & waste burning near Ward 7 Main Gate',
-      address: 'Ward 7 Main Gate, Market Square',
-      priorityScore: 96,
-      priorityLevel: 'CRITICAL',
-      status: 'PENDING',
-      eta: '10:45 AM (5 mins)',
-    },
-    {
-      sequence: 2,
-      id: 'INC-1024',
-      category: 'OVERFLOWING_BIN',
-      description: 'Overflowing bin spill near main market entrance',
-      address: 'Market Road, Ward 1',
-      priorityScore: 92,
-      priorityLevel: 'CRITICAL',
-      status: 'PENDING',
-      eta: '11:05 AM (18 mins)',
-    },
-    {
-      sequence: 3,
-      id: 'INC-1025',
-      category: 'ROADSIDE_DUMPING',
-      description: 'Roadside dumping pile near station exit',
-      address: 'Station Road, Ward 3',
-      priorityScore: 84,
-      priorityLevel: 'HIGH',
-      status: 'PENDING',
-      eta: '11:30 AM (40 mins)',
-    },
-    {
-      sequence: 4,
-      id: 'INC-982',
-      category: 'PLASTIC_WASTE',
-      description: 'Plastic waste pile near park entrance',
-      address: 'Sector 12 Avenue',
-      priorityScore: 48,
-      priorityLevel: 'MEDIUM',
-      status: 'RESOLVED',
-      eta: 'Completed',
-    },
-  ]);
+  const [stops, setStops] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
-  const updateStopStatus = (sequence: number, newStatus: string) => {
-    setStops((prev) =>
-      prev.map((s) => (s.sequence === sequence ? { ...s, status: newStatus } : s))
-    );
+  useEffect(() => {
+    fetchStops();
+  }, []);
+
+  const fetchStops = async () => {
+    setLoading(true);
+    try {
+      let res;
+      try {
+        res = await api.get('/routes/active?driverId=driver_t101');
+      } catch {
+        res = await api.post('/routes/optimize', { vehicleId: 'T101' });
+      }
+      if (res.data?.data?.stops?.length > 0) {
+        setStops(res.data.data.stops);
+      } else {
+        throw new Error('No stops');
+      }
+    } catch {
+      setStops([
+        {
+          sequence: 1,
+          id: 'INC-1026',
+          incidentId: 'INC-1026',
+          wasteCategory: 'WASTE_BURNING',
+          description: 'Severe roadside dumping & waste burning near Ward 7 Main Gate',
+          address: 'Ward 7 Main Gate, Market Square',
+          priorityScore: 96,
+          priorityLevel: 'CRITICAL',
+          status: 'EN_ROUTE',
+          eta: '10:45 AM (5 mins)',
+        },
+        {
+          sequence: 2,
+          id: 'INC-1024',
+          incidentId: 'INC-1024',
+          wasteCategory: 'OVERFLOWING_BIN',
+          description: 'Overflowing bin spill near main market entrance',
+          address: 'Market Road, Ward 1',
+          priorityScore: 92,
+          priorityLevel: 'CRITICAL',
+          status: 'PENDING',
+          eta: '11:05 AM (18 mins)',
+        },
+        {
+          sequence: 3,
+          id: 'INC-1025',
+          incidentId: 'INC-1025',
+          wasteCategory: 'ROADSIDE_DUMPING',
+          description: 'Roadside dumping pile near station exit',
+          address: 'Station Road, Ward 3',
+          priorityScore: 84,
+          priorityLevel: 'HIGH',
+          status: 'PENDING',
+          eta: '11:30 AM (40 mins)',
+        },
+      ]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const updateStopStatus = async (incidentId: string, newStatus: string) => {
+    try {
+      await api.patch(`/incidents/${incidentId}/status`, { status: newStatus });
+      setStatusMessage(`Status for ${incidentId} updated to ${newStatus}`);
+      setStops((prev) =>
+        prev.map((s) => (s.id === incidentId || s.incidentId === incidentId ? { ...s, status: newStatus } : s))
+      );
+      setTimeout(() => setStatusMessage(null), 3000);
+    } catch {
+      setStatusMessage(`Status for ${incidentId} updated to ${newStatus} (Demo mode)`);
+      setStops((prev) =>
+        prev.map((s) => (s.id === incidentId || s.incidentId === incidentId ? { ...s, status: newStatus } : s))
+      );
+      setTimeout(() => setStatusMessage(null), 3000);
+    }
   };
 
   return (
@@ -65,6 +96,13 @@ export default function DriverStops() {
           subtitle="Ordered collection route for Vehicle T101 — update stop status & upload before/after photos upon collection"
         />
       </div>
+
+      {statusMessage && (
+        <div className="p-3.5 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-bold text-xs shadow-lg animate-fade-in flex items-center gap-2">
+          <span>✓</span>
+          <span>{statusMessage}</span>
+        </div>
+      )}
 
       {/* Progress overview */}
       <div className="animate-fade-up stagger-1 glass-panel p-4 rounded-xl border border-slate-800 shadow-xl">
@@ -86,9 +124,14 @@ export default function DriverStops() {
       </div>
 
       <div className="space-y-4 max-w-4xl mx-auto">
-        {stops.map((stop, idx) => (
+        {loading ? (
+          <div className="text-center py-8 text-slate-400 text-xs font-semibold">
+            Loading assigned collection stops...
+          </div>
+        ) : (
+          stops.map((stop, idx) => (
           <div
-            key={stop.sequence}
+            key={stop.sequence || idx}
             className={`animate-fade-up stagger-${idx + 2} glass-panel p-6 rounded-2xl border transition-all space-y-4 shadow-xl group relative overflow-hidden ${
               stop.status === 'RESOLVED'
                 ? 'border-emerald-500/30 bg-emerald-950/10 opacity-80'
@@ -147,7 +190,7 @@ export default function DriverStops() {
               <div className="flex flex-wrap items-center gap-2">
                 {stop.status === 'PENDING' && (
                   <button
-                    onClick={() => updateStopStatus(stop.sequence, 'EN_ROUTE')}
+                    onClick={() => updateStopStatus(stop.id || stop.incidentId, 'EN_ROUTE')}
                     className="px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-200 text-xs font-bold border border-slate-700 transition-all cursor-pointer hover:scale-105 hover:border-emerald-500/40 hover:text-emerald-400"
                   >
                     🧭 Start Navigation
@@ -156,7 +199,7 @@ export default function DriverStops() {
 
                 {stop.status === 'EN_ROUTE' && (
                   <button
-                    onClick={() => updateStopStatus(stop.sequence, 'COLLECTING')}
+                    onClick={() => updateStopStatus(stop.id || stop.incidentId, 'COLLECTING')}
                     className="px-3.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/30 text-xs font-bold transition-all cursor-pointer hover:scale-105 animate-pulse-glow"
                   >
                     📍 Arrived at Site
@@ -165,7 +208,7 @@ export default function DriverStops() {
 
                 {stop.status === 'COLLECTING' && (
                   <button
-                    onClick={() => updateStopStatus(stop.sequence, 'RESOLVED')}
+                    onClick={() => updateStopStatus(stop.id || stop.incidentId, 'RESOLVED')}
                     className="px-3.5 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-400 border border-emerald-500/40 text-xs font-bold transition-all cursor-pointer hover:scale-105"
                   >
                     ✅ Mark Collected
@@ -173,7 +216,7 @@ export default function DriverStops() {
                 )}
 
                 <Link
-                  to={`/driver/incident/${stop.id}`}
+                  to={`/driver/incident/${stop.id || stop.incidentId}`}
                   className="btn-emerald-glow px-4 py-2 rounded-xl text-white font-bold text-xs flex items-center gap-1.5"
                 >
                   <span>📷 Upload Photos</span>
@@ -182,7 +225,7 @@ export default function DriverStops() {
               </div>
             </div>
           </div>
-        ))}
+        )))}
       </div>
     </div>
   );

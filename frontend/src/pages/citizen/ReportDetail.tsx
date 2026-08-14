@@ -17,8 +17,13 @@ export default function ReportDetail() {
   const fetchReportDetail = async (incidentId: string) => {
     setLoading(true);
     try {
-      const response = await api.get(`/incidents/${incidentId}`);
-      setReport(response.data?.data || null);
+      let res;
+      try {
+        res = await api.get(`/complaints/${incidentId}`);
+      } catch {
+        res = await api.get(`/incidents/${incidentId}`);
+      }
+      setReport(res.data?.data || null);
     } catch (err) {
       console.error('Could not fetch incident detail', err);
       // Fallback demo report detail
@@ -54,20 +59,21 @@ export default function ReportDetail() {
 
   const steps = [
     { label: 'REPORTED', status: 'REPORTED' },
-    { label: 'AI ANALYZED', status: 'AI_ANALYZED' },
+    { label: 'AI ANALYZED', status: 'ANALYZING' },
     { label: 'PRIORITIZED', status: 'PRIORITIZED' },
     { label: 'ASSIGNED', status: 'ASSIGNED' },
+    { label: 'IN PROGRESS', status: 'IN_PROGRESS' },
     { label: 'RESOLVED', status: 'RESOLVED' },
-    { label: 'CLOSED', status: 'CLOSED' },
   ];
 
   const getStepStatusClass = (stepStatus: string) => {
     if (!report) return 'bg-slate-900 text-slate-500 border-slate-800';
-    const statusOrder = ['REPORTED', 'AI_ANALYZED', 'PRIORITIZED', 'ASSIGNED', 'EN_ROUTE', 'COLLECTING', 'RESOLVED', 'VERIFIED', 'CLOSED'];
-    const currentIndex = statusOrder.indexOf(report.status);
+    const statusOrder = ['REPORTED', 'ANALYZING', 'PRIORITIZED', 'ASSIGNED', 'IN_PROGRESS', 'COLLECTING', 'RESOLVED', 'VERIFIED', 'CLOSED'];
+    const currentStatus: string = report.status;
+    const currentIndex = statusOrder.indexOf(currentStatus);
     const stepIndex = statusOrder.indexOf(stepStatus);
 
-    if (stepIndex <= currentIndex) {
+    if (stepIndex !== -1 && currentIndex !== -1 && stepIndex <= currentIndex) {
       return 'bg-emerald-500 text-slate-950 font-bold border-emerald-400 shadow-md shadow-emerald-950/50';
     }
     return 'bg-[#030712] text-slate-500 border-slate-800';
