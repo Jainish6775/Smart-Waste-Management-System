@@ -46,7 +46,7 @@ public class ComplaintController {
             @RequestParam(value = "size", defaultValue = "20") int size) {
 
         String userId = userDetails != null ? userDetails.getUsername() : "CITIZEN_DEMO";
-        Page<Incident> incidents = incidentService.getAllIncidents(null, PageRequest.of(page, size));
+        Page<Incident> incidents = incidentService.getUserIncidents(userId, PageRequest.of(page, size));
         return ResponseEntity.ok(ApiResponse.ok(incidents));
     }
 }

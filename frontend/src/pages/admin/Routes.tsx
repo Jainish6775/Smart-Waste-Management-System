@@ -28,7 +28,7 @@ export default function Routes() {
       const response = await api.post('/routes/optimize', { vehicleId: 'T101' });
       setOptimizedRoute(response.data?.data || optimizedRoute);
       setMessage('⚡ Route successfully optimized with Google OR-Tools VRP Solver!');
-    } catch (err) {
+    } catch {
       setMessage('⚡ Route successfully re-optimized with Google OR-Tools (Demo mode)!');
     } finally {
       setLoading(false);

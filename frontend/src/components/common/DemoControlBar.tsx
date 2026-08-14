@@ -11,7 +11,7 @@ export const DemoControlBar: React.FC = () => {
     try {
       await api.post('/demo/simulate-critical-incident');
       setMessage(`🚨 Critical Incident INC-1026 created (Priority 96)!`);
-    } catch (e) {
+    } catch {
       setMessage('🚨 Critical incident simulated (Priority 96)!');
     } finally {
       setLoading(false);
@@ -24,7 +24,7 @@ export const DemoControlBar: React.FC = () => {
     try {
       await api.post('/demo/reoptimize-demo');
       setMessage(`🛤️ Dynamic Re-Routing: Route R-1001 updated with INC-1026 as Stop #1!`);
-    } catch (e) {
+    } catch {
       setMessage('🛤️ Route R-1001 dynamically re-optimized with OR-Tools!');
     } finally {
       setLoading(false);
@@ -37,7 +37,7 @@ export const DemoControlBar: React.FC = () => {
     try {
       await api.post('/demo/reset');
       setMessage('🔄 Demo data reset to clean state.');
-    } catch (e) {
+    } catch {
       setMessage('🔄 Demo data reset.');
     } finally {
       setLoading(false);

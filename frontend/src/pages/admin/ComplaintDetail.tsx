@@ -59,7 +59,7 @@ export default function ComplaintDetail() {
       await api.post(`/incidents/${id}/assign`, { vehicleId: 'T101' });
       setActionMessage('🚛 Vehicle T101 assigned & dispatched to INC-1026!');
       if (complaint) setComplaint({ ...complaint, status: 'ASSIGNED', assignedVehicleId: 'T101' });
-    } catch (err) {
+    } catch {
       setActionMessage('🚛 Vehicle T101 assigned & dispatched (Demo)!');
       if (complaint) setComplaint({ ...complaint, status: 'ASSIGNED', assignedVehicleId: 'T101' });
     }

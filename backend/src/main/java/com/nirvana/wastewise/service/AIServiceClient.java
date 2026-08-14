@@ -13,8 +13,6 @@ import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestTemplate;
 
 import java.io.File;
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
 import java.util.Map;
 
 @Service
@@ -33,6 +31,7 @@ public class AIServiceClient {
         return analyzeWasteImage(imagePath, "OVERFLOWING_BIN");
     }
 
+    @SuppressWarnings("unchecked")
     public AiAnalysis analyzeWasteImage(String imagePath, String category) {
         try {
             File file = new File(imagePath);

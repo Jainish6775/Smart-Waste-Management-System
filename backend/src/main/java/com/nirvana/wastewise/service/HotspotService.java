@@ -32,9 +32,10 @@ public class HotspotService {
         return hotspots;
     }
 
+    @SuppressWarnings("unchecked")
     public List<HotspotPrediction> refreshPredictions() {
         try {
-            Map response = restTemplate.postForObject(aiServiceUrl + "/predict-hotspots", Map.of(), Map.class);
+            Map<String, Object> response = restTemplate.postForObject(aiServiceUrl + "/predict-hotspots", Map.of(), Map.class);
             if (response != null && response.containsKey("predictions")) {
                 List<Map<String, Object>> predictionsList = (List<Map<String, Object>>) response.get("predictions");
                 List<HotspotPrediction> newHotspots = new ArrayList<>();

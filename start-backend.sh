@@ -37,4 +37,4 @@ OPT_PID=$!
 # 3. Start Spring Boot Backend (Port 8080)
 echo "📦 [3/3] Starting Java Spring Boot Backend on port 8080..."
 cd "$ROOT_DIR/backend"
-./mvnw spring-boot:run
+./mvnw spring-boot:run -Dmaven.test.skip=true

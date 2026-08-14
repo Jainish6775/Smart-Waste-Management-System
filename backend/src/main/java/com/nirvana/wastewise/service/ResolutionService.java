@@ -2,7 +2,6 @@ package com.nirvana.wastewise.service;
 
 import com.nirvana.wastewise.document.Incident;
 import com.nirvana.wastewise.document.ResolutionEvidence;
-import com.nirvana.wastewise.dto.response.ApiResponse;
 import com.nirvana.wastewise.exception.ResourceNotFoundException;
 import com.nirvana.wastewise.repository.IncidentRepository;
 import com.nirvana.wastewise.repository.ResolutionEvidenceRepository;

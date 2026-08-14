@@ -47,7 +47,7 @@ export default function IncidentDetail() {
 
       const response = await api.post('/resolution/submit', formData);
       setVerificationResult(response.data?.data);
-    } catch (err: any) {
+    } catch {
       // Demo verification fallback if backend endpoint expects form parts
       setVerificationResult({
         incidentId: id || 'INC-1026',

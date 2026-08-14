@@ -2,7 +2,6 @@ package com.nirvana.wastewise.service;
 
 import com.nirvana.wastewise.document.*;
 import com.nirvana.wastewise.exception.ResourceNotFoundException;
-import com.nirvana.wastewise.repository.IncidentClusterRepository;
 import com.nirvana.wastewise.repository.IncidentRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -22,7 +21,6 @@ import java.util.*;
 public class IncidentService {
 
     private final IncidentRepository incidentRepository;
-    private final IncidentClusterRepository clusterRepository;
     private final FileStorageService fileStorageService;
     private final AIServiceClient aiServiceClient;
     private final PriorityEngine priorityEngine;
@@ -62,7 +60,7 @@ public class IncidentService {
         int nearbyCount = (nearby != null && nearby.getContent() != null) ? nearby.getContent().size() : 0;
         String clusterId = null;
 
-        if (nearbyCount > 0) {
+        if (nearby != null && nearby.getContent() != null && !nearby.getContent().isEmpty()) {
             Incident existing = nearby.getContent().get(0).getContent();
             clusterId = existing.getDuplicateClusterId();
             if (clusterId == null) {
@@ -123,6 +121,13 @@ public class IncidentService {
     public Page<Incident> getAllIncidents(String status, Pageable pageable) {
         if (status != null && !status.isEmpty()) {
             return incidentRepository.findByStatus(status, pageable);
+        }
+        return incidentRepository.findAll(pageable);
+    }
+
+    public Page<Incident> getUserIncidents(String userId, Pageable pageable) {
+        if (userId != null && !userId.isEmpty()) {
+            return incidentRepository.findByReportedByOrderByCreatedAtDesc(userId, pageable);
         }
         return incidentRepository.findAll(pageable);
     }

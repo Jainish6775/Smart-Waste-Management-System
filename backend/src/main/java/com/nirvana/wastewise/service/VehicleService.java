@@ -3,7 +3,6 @@ package com.nirvana.wastewise.service;
 import com.nirvana.wastewise.document.GeoPoint;
 import com.nirvana.wastewise.document.Vehicle;
 import com.nirvana.wastewise.enums.VehicleStatus;
-import com.nirvana.wastewise.exception.ResourceNotFoundException;
 import com.nirvana.wastewise.repository.VehicleRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -16,7 +15,6 @@ import java.util.List;
 public class VehicleService {
 
     private final VehicleRepository vehicleRepository;
-    private final AuditService auditService;
 
     public List<Vehicle> getAllVehicles() {
         List<Vehicle> list = vehicleRepository.findAll();

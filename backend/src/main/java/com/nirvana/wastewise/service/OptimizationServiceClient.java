@@ -21,6 +21,7 @@ public class OptimizationServiceClient {
 
     private final RestTemplate restTemplate = new RestTemplate();
 
+    @SuppressWarnings("unchecked")
     public List<RouteStop> optimizeRoute(String vehicleId, List<Incident> incidents) {
         try {
             List<Map<String, Object>> incidentPayloads = new ArrayList<>();
@@ -43,7 +44,7 @@ public class OptimizationServiceClient {
                     "vehicle_capacity", 5000
             );
 
-            Map response = restTemplate.postForObject(optimizationServiceUrl + "/optimize", request, Map.class);
+            Map<String, Object> response = restTemplate.postForObject(optimizationServiceUrl + "/optimize", request, Map.class);
             if (response != null && response.containsKey("stops")) {
                 List<Map<String, Object>> rawStops = (List<Map<String, Object>>) response.get("stops");
                 List<RouteStop> stops = new ArrayList<>();
