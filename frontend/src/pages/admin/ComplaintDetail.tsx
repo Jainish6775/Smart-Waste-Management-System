@@ -54,7 +54,7 @@ export default function ComplaintDetail() {
         duplicateClusterId: 'CLS-482',
         location: { type: 'Point', coordinates: [72.6014, 23.0525] },
         address: 'Ward 7 Main Gate, Market Square',
-        imageUrl: '/uploads/placeholder.jpg',
+        imageUrl: '/placeholder.jpg',
         status: 'REPORTED',
         createdAt: new Date().toISOString(),
       });
@@ -135,7 +135,15 @@ export default function ComplaintDetail() {
             <div>
               <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block mb-2">Reported Photo Evidence</span>
               <div className="w-full h-64 rounded-xl overflow-hidden bg-[#030712] border border-slate-800">
-                <img src={complaint.imageUrl || '/uploads/placeholder.jpg'} alt="Incident Waste" className="w-full h-full object-cover" />
+                <img
+                  src={complaint.imageUrl || '/placeholder.jpg'}
+                  alt="Incident Waste"
+                  className="w-full h-full object-cover"
+                  onError={(e) => {
+                    e.currentTarget.onerror = null;
+                    e.currentTarget.src = '/placeholder.jpg';
+                  }}
+                />
               </div>
             </div>
 

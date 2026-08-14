@@ -36,7 +36,7 @@ public class IncidentService {
             MultipartFile imageFile) {
 
         String incidentId = "INC-" + (1000 + new Random().nextInt(9000));
-        String imageUrl = "/uploads/placeholder.jpg";
+        String imageUrl = "/placeholder.jpg";
 
         if (imageFile != null && !imageFile.isEmpty()) {
             imageUrl = fileStorageService.storeFile(imageFile);

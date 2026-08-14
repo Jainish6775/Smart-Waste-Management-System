@@ -4,21 +4,21 @@
 
 spring:
   application:
-    name: nirvana
+    name: Nirvana
 
   # MongoDB Configuration
   data:
     mongodb:
-      uri: ${MONGODB_URI:mongodb://localhost:27017/nirvana}
-      database: ${MONGODB_DATABASE:nirvana}
+      uri: "mongodb+srv://taja_jay:IJIYBSqMl2QhbDMJ@nirvana-cluster.tu77oeg.mongodb.net/Nirvana-cluster?appName=Nirvana-cluster"
+
+  mongodb:
+    uri: "mongodb+srv://taja_jay:IJIYBSqMl2QhbDMJ@nirvana-cluster.tu77oeg.mongodb.net/Nirvana-cluster?appName=Nirvana-cluster"
 
   # File Upload Limits
   servlet:
     multipart:
       max-file-size: 10MB
       max-request-size: 15MB
-
-
 
 # Server Configuration
 server:
@@ -58,3 +58,4 @@ logging:
     com.nirvana.wastewise: DEBUG
     org.springframework.data.mongodb: INFO
     org.springframework.security: INFO
+

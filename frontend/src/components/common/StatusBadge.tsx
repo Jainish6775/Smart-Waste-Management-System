@@ -3,14 +3,16 @@ import React from 'react';
 type BadgeType = 'priority' | 'status' | 'category' | 'verification';
 
 interface StatusBadgeProps {
-  value: string;
+  value: string | undefined | null;
   type?: BadgeType;
 }
 
 export const StatusBadge: React.FC<StatusBadgeProps> = ({ value }) => {
+  const safeValue = String(value ?? 'UNKNOWN').trim();
+
   const getBadgeStyle = () => {
-    const val = value.toUpperCase();
-    
+    const val = safeValue.toUpperCase();
+
     // Priority / Severity / Risk Level
     if (val.includes('CRITICAL')) return 'bg-rose-500/20 text-rose-300 border-rose-500/50 font-extrabold shadow-sm shadow-rose-950 animate-pulse';
     if (val.includes('HIGH')) return 'bg-rose-500/20 text-rose-400 border-rose-500/40 font-extrabold shadow-sm shadow-rose-950';
@@ -30,7 +32,7 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({ value }) => {
   return (
     <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-bold rounded-md border tracking-wide uppercase ${getBadgeStyle()}`}>
       <span className="w-1.5 h-1.5 rounded-full bg-current"></span>
-      {value.replace(/_/g, ' ')}
+      {safeValue.replace(/_/g, ' ')}
     </span>
   );
 };

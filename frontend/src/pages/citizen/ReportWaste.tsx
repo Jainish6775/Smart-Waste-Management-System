@@ -122,6 +122,7 @@ export default function ReportWaste() {
                   src={imagePreview || result.imageUrl}
                   alt="Incident Waste"
                   className="w-full h-full object-cover"
+                  onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = '/placeholder.jpg'; }}
                 />
                 <span className="absolute bottom-2 left-2 text-[10px] font-bold bg-black/70 text-emerald-400 px-2 py-0.5 rounded backdrop-blur-sm border border-emerald-500/30">
                   UPLOADED EVIDENCE

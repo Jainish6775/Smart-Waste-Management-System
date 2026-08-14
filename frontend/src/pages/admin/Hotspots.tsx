@@ -133,7 +133,7 @@ export default function Hotspots() {
             const riskPct = Math.round((hs.predictedRisk || 0.85) * 100);
             return (
               <div
-                key={hs.clusterId}
+                key={hs.id || hs.clusterId || idx}
                 className={`animate-fade-up stagger-${idx + 2} glass-panel p-6 rounded-2xl border border-slate-800 hover:border-amber-500/50 transition-all space-y-4 shadow-xl group relative overflow-hidden animate-border-glow`}
               >
                 {/* Ambient glow */}

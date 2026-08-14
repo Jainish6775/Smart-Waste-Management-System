@@ -45,7 +45,7 @@ export default function ReportDetail() {
         ],
         location: { type: 'Point', coordinates: [72.639, 23.239] },
         address: 'GPS Location (23.2390°N, 72.6390°E), Ward 1',
-        imageUrl: '/uploads/placeholder.jpg',
+        imageUrl: '/placeholder.jpg',
         status: 'VERIFIED',
         assignedVehicleId: 'T101',
         assignedRouteId: 'R-5116',
@@ -134,7 +134,15 @@ export default function ReportDetail() {
               <div>
                 <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block mb-2">Reported Photo</span>
                 <div className="w-full h-56 rounded-xl overflow-hidden bg-[#030712] border border-slate-800">
-                  <img src={report.imageUrl || '/uploads/placeholder.jpg'} alt="Reported Waste" className="w-full h-full object-cover" />
+                  <img
+                    src={report.imageUrl || '/placeholder.jpg'}
+                    alt="Reported Waste"
+                    className="w-full h-full object-cover"
+                    onError={(e) => {
+                      e.currentTarget.onerror = null;
+                      e.currentTarget.src = '/placeholder.jpg';
+                    }}
+                  />
                 </div>
               </div>
 

@@ -49,7 +49,7 @@ export default function MyReports() {
           ],
           location: { type: 'Point', coordinates: [72.639, 23.239] },
           address: 'GPS Location (23.2390°N, 72.6390°E)',
-          imageUrl: '/uploads/placeholder.jpg',
+          imageUrl: '/placeholder.jpg',
           status: 'REPORTED',
           createdAt: new Date().toISOString(),
         },
@@ -71,7 +71,7 @@ export default function MyReports() {
           duplicateClusterId: 'CLS-482',
           location: { type: 'Point', coordinates: [72.5714, 23.0225] },
           address: 'Market Road, Ward 1',
-          imageUrl: '/uploads/placeholder.jpg',
+          imageUrl: '/placeholder.jpg',
           status: 'ASSIGNED',
           assignedVehicleId: 'T101',
           createdAt: new Date(Date.now() - 3600000).toISOString(),
@@ -89,7 +89,7 @@ export default function MyReports() {
           priorityLevel: 'MEDIUM',
           location: { type: 'Point', coordinates: [72.5800, 23.0300] },
           address: 'Sector 12 Avenue',
-          imageUrl: '/uploads/placeholder.jpg',
+          imageUrl: '/placeholder.jpg',
           status: 'RESOLVED',
           createdAt: new Date(Date.now() - 86400000).toISOString(),
         }
@@ -186,11 +186,12 @@ export default function MyReports() {
             >
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-800/80">
                 <div className="flex items-start gap-4">
-                  {report.imageUrl && report.imageUrl !== '/uploads/placeholder.jpg' ? (
+                  {report.imageUrl && report.imageUrl !== '/placeholder.jpg' ? (
                     <img
                       src={report.imageUrl}
                       alt="Waste Evidence"
                       className="w-14 h-14 rounded-2xl object-cover border border-slate-700 shrink-0"
+                      onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = '/placeholder.jpg'; }}
                     />
                   ) : (
                     <div className="w-14 h-14 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-2xl flex items-center justify-center text-emerald-400 font-bold shrink-0">

@@ -42,7 +42,7 @@ export default function CitizenDashboard() {
           priorityLevel: 'CRITICAL',
           location: { type: 'Point', coordinates: [72.5714, 23.0225] },
           address: 'Market Road, Ward 1',
-          imageUrl: '/uploads/placeholder.jpg',
+          imageUrl: '/placeholder.jpg',
           status: 'ASSIGNED',
           createdAt: new Date().toISOString(),
         },
@@ -59,7 +59,7 @@ export default function CitizenDashboard() {
           priorityLevel: 'MEDIUM',
           location: { type: 'Point', coordinates: [72.58, 23.03] },
           address: 'Sector 12 Avenue',
-          imageUrl: '/uploads/placeholder.jpg',
+          imageUrl: '/placeholder.jpg',
           status: 'RESOLVED',
           createdAt: new Date(Date.now() - 86400000).toISOString(),
         },
@@ -177,11 +177,12 @@ export default function CitizenDashboard() {
                 className={`animate-slide-left stagger-${idx + 3} interactive-row p-4 rounded-xl bg-[#030712]/80 border border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4`}
               >
                 <div className="flex items-start gap-3">
-                  {report.imageUrl && report.imageUrl !== '/uploads/placeholder.jpg' ? (
+                  {report.imageUrl && report.imageUrl !== '/placeholder.jpg' ? (
                     <img
                       src={report.imageUrl}
                       alt="Waste Evidence"
                       className="w-10 h-10 rounded-xl object-cover border border-slate-700 shrink-0"
+                      onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = '/placeholder.jpg'; }}
                     />
                   ) : (
                     <div className="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-xl flex items-center justify-center text-emerald-400 font-bold shrink-0 shadow-sm shadow-emerald-950 group-hover:scale-110 transition-transform">

@@ -11,7 +11,7 @@ export default function IncidentDetail() {
   const [incident, setIncident] = useState<any>(null);
   const [notes, setNotes] = useState('');
   const [beforeImage, setBeforeImage] = useState<File | null>(null);
-  const [beforePreview, setBeforePreview] = useState<string | null>('/uploads/placeholder.jpg');
+  const [beforePreview, setBeforePreview] = useState<string | null>('/placeholder.jpg');
   const [afterImage, setAfterImage] = useState<File | null>(null);
   const [afterPreview, setAfterPreview] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -219,7 +219,7 @@ export default function IncidentDetail() {
               <div className="border border-slate-800 rounded-2xl p-3 bg-[#030712]/60 relative min-h-[180px] flex flex-col items-center justify-center">
                 {beforePreview ? (
                   <div className="relative w-full h-44 rounded-xl overflow-hidden border border-slate-800">
-                    <img src={beforePreview} alt="Before" className="w-full h-full object-cover" />
+                    <img src={beforePreview} alt="Before" className="w-full h-full object-cover" onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = '/placeholder.jpg'; }} />
                   </div>
                 ) : (
                   <div>
@@ -244,7 +244,7 @@ export default function IncidentDetail() {
               <div className="border-2 border-dashed border-emerald-500/40 hover:border-emerald-400 rounded-2xl p-3 bg-[#030712]/60 relative min-h-[180px] flex flex-col items-center justify-center transition-colors">
                 {afterPreview ? (
                   <div className="relative w-full h-44 rounded-xl overflow-hidden border border-slate-800">
-                    <img src={afterPreview} alt="After" className="w-full h-full object-cover" />
+                    <img src={afterPreview} alt="After" className="w-full h-full object-cover" onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = '/placeholder.jpg'; }} />
                   </div>
                 ) : (
                   <div>
