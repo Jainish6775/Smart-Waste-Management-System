@@ -126,6 +126,23 @@ h1, h2, h3, h4, h5, h6 {
   animation: radarRose 2s infinite ease-in-out;
 }
 
+@keyframes laserScan {
+  0%   { top: 0%; opacity: 0.9; }
+  50%  { opacity: 1; }
+  100% { top: 100%; opacity: 0.9; }
+}
+.animate-scanline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #10b981, #06b6d4, #10b981, transparent);
+  box-shadow: 0 0 12px #10b981, 0 0 20px #06b6d4;
+  animation: laserScan 3s ease-in-out infinite alternate;
+  pointer-events: none;
+  z-index: 20;
+}
+
 /* ===== PROGRESS BAR FILL ANIMATION ===== */
 
 @keyframes progressFill {
@@ -485,7 +502,43 @@ html.light .interactive-row:hover {
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.06), 0 0 10px rgba(16, 185, 129, 0.08) !important;
 }
 
+html.light header {
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%) !important;
+  border-bottom-color: #e2e8f0 !important;
+}
+
+html.light header.bg-gradient-to-b {
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%) !important;
+}
+
+html.light .bg-\[\#030712\] {
+  background-color: #f8fafc !important;
+}
+
+html.light .bg-\[\#0b0f19\] {
+  background-color: #ffffff !important;
+}
+
+html.light .bg-slate-900 {
+  background-color: #f1f5f9 !important;
+}
+
+html.light .bg-slate-900\/70,
+html.light .bg-slate-900\/80,
+html.light .bg-slate-900\/90 {
+  background-color: rgba(241, 245, 249, 0.95) !important;
+}
+
+html.light .bg-slate-950 {
+  background-color: #e2e8f0 !important;
+}
+
+html.light .border-slate-800 {
+  border-color: #e2e8f0 !important;
+}
+
 html.light ::-webkit-scrollbar-track {
   background: #f1f5f9;
 }
+
 

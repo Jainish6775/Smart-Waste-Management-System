@@ -12,6 +12,18 @@ export default function DriverDashboard() {
 
   useEffect(() => {
     fetchDriverRoute();
+
+    const handleUpdate = () => {
+      fetchDriverRoute();
+    };
+
+    window.addEventListener('waste:incident_update', handleUpdate);
+    window.addEventListener('waste:notification', handleUpdate);
+
+    return () => {
+      window.removeEventListener('waste:incident_update', handleUpdate);
+      window.removeEventListener('waste:notification', handleUpdate);
+    };
   }, []);
 
   const fetchDriverRoute = async () => {

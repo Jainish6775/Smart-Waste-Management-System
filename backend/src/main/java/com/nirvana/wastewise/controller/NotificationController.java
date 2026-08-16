@@ -31,31 +31,34 @@ public class NotificationController {
     public ResponseEntity<ApiResponse<Page<Notification>>> getNotifications(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size,
+            @RequestParam(required = false) String userId,
             @AuthenticationPrincipal UserDetails userDetails) {
-        String userId = userDetails != null ? userDetails.getUsername() : "CITIZEN_DEMO";
-        Page<Notification> result = notificationService.getNotificationsForUser(userId, PageRequest.of(page, size));
+        String effectiveUserId = (userId != null && !userId.isBlank()) ? userId : (userDetails != null ? userDetails.getUsername() : "driver_t101");
+        Page<Notification> result = notificationService.getNotificationsForUser(effectiveUserId, PageRequest.of(page, size));
         return ResponseEntity.ok(ApiResponse.ok(result));
     }
 
-    @PatchMapping("/{id}/read")
+    @RequestMapping(value = "/{id}/read", method = {RequestMethod.PATCH, RequestMethod.PUT, RequestMethod.POST})
     public ResponseEntity<ApiResponse<Map<String, Object>>> markAsRead(@PathVariable String id) {
         notificationService.markAsRead(id);
         return ResponseEntity.ok(ApiResponse.ok(Map.of("id", id, "read", true), "Notification marked as read"));
     }
 
-    @PatchMapping("/read-all")
+    @RequestMapping(value = "/read-all", method = {RequestMethod.PATCH, RequestMethod.PUT, RequestMethod.POST})
     public ResponseEntity<ApiResponse<Map<String, Object>>> markAllRead(
+            @RequestParam(required = false) String userId,
             @AuthenticationPrincipal UserDetails userDetails) {
-        String userId = userDetails != null ? userDetails.getUsername() : "CITIZEN_DEMO";
-        notificationService.markAllAsRead(userId);
+        String effectiveUserId = (userId != null && !userId.isBlank()) ? userId : (userDetails != null ? userDetails.getUsername() : "driver_t101");
+        notificationService.markAllAsRead(effectiveUserId);
         return ResponseEntity.ok(ApiResponse.ok(Map.of("readAll", true), "All notifications marked as read"));
     }
 
     @GetMapping("/unread-count")
     public ResponseEntity<ApiResponse<Map<String, Object>>> getUnreadCount(
+            @RequestParam(required = false) String userId,
             @AuthenticationPrincipal UserDetails userDetails) {
-        String userId = userDetails != null ? userDetails.getUsername() : "CITIZEN_DEMO";
-        long count = notificationService.getUnreadCount(userId);
+        String effectiveUserId = (userId != null && !userId.isBlank()) ? userId : (userDetails != null ? userDetails.getUsername() : "driver_t101");
+        long count = notificationService.getUnreadCount(effectiveUserId);
         return ResponseEntity.ok(ApiResponse.ok(Map.of("unreadCount", count)));
     }
 }

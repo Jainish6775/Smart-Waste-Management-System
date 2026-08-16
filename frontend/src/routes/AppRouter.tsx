@@ -38,6 +38,7 @@ import DriverStops from '../pages/driver/DriverStops';
 import IncidentDetail from '../pages/driver/IncidentDetail';
 import DriverHistory from '../pages/driver/DriverHistory';
 import DriverProfile from '../pages/driver/DriverProfile';
+import DriverNotifications from '../pages/driver/DriverNotifications';
 
 export default function AppRouter() {
   return (
@@ -100,6 +101,7 @@ export default function AppRouter() {
           <Route path="/driver/route" element={<DriverRoute />} />
           <Route path="/driver/stops" element={<DriverStops />} />
           <Route path="/driver/incident/:id" element={<IncidentDetail />} />
+          <Route path="/driver/notifications" element={<DriverNotifications />} />
           <Route path="/driver/history" element={<DriverHistory />} />
           <Route path="/driver/profile" element={<DriverProfile />} />
         </Route>

@@ -76,11 +76,26 @@ public class NotificationService {
     }
 
     public Page<Notification> getNotificationsForUser(String userId, Pageable pageable) {
-        return notificationRepository.findByUserIdOrderByCreatedAtDesc(userId, pageable);
+        List<String> targetIds = resolveTargetIds(userId);
+        Page<Notification> page = notificationRepository.findByUserIdInOrderByCreatedAtDesc(targetIds, pageable);
+        if (page.isEmpty() && targetIds.contains("driver_t101")) {
+            // Seed a welcome assignment notification for Driver
+            sendNotification(
+                    "driver_t101",
+                    NotificationType.ROUTE_OPTIMIZED,
+                    "🚦 Dispatch Ready: Route R-1001 Assigned",
+                    "Welcome to Driver Operations. Vehicle T101 has 5 optimized stops assigned in Central Zone.",
+                    "R-1001",
+                    "Route"
+            );
+            return notificationRepository.findByUserIdInOrderByCreatedAtDesc(targetIds, pageable);
+        }
+        return page;
     }
 
     public long getUnreadCount(String userId) {
-        return notificationRepository.countByUserIdAndReadFalse(userId);
+        List<String> targetIds = resolveTargetIds(userId);
+        return notificationRepository.countByUserIdInAndReadFalse(targetIds);
     }
 
     public void markAsRead(String notificationId) {
@@ -91,12 +106,23 @@ public class NotificationService {
     }
 
     public void markAllAsRead(String userId) {
-        Page<Notification> unread = notificationRepository.findByUserIdOrderByCreatedAtDesc(userId, Pageable.unpaged());
+        List<String> targetIds = resolveTargetIds(userId);
+        Page<Notification> unread = notificationRepository.findByUserIdInOrderByCreatedAtDesc(targetIds, Pageable.unpaged());
         unread.forEach(n -> {
             if (!n.isRead()) {
                 n.setRead(true);
                 notificationRepository.save(n);
             }
         });
+    }
+
+    private List<String> resolveTargetIds(String userId) {
+        if (userId == null || userId.isBlank()) {
+            return List.of("driver_t101", "CITIZEN_DEMO");
+        }
+        if (userId.toLowerCase().contains("driver") || userId.equalsIgnoreCase("driver_t101")) {
+            return List.of(userId, "driver_t101", "DRIVER", "driver@wastewise.com", "driver@nirvana.com");
+        }
+        return List.of(userId);
     }
 }

@@ -25,6 +25,7 @@ public class RouteService {
     private final VehicleRepository vehicleRepository;
     private final OptimizationServiceClient optimizationClient;
     private final AuditService auditService;
+    private final NotificationService notificationService;
 
     public Route optimizeRouteForVehicle(String vehicleId) {
         Vehicle vehicle = vehicleRepository.findByVehicleCode(vehicleId)
@@ -80,6 +81,22 @@ public class RouteService {
                 Map.of("vehicleId", vehicleId, "stopCount", stops.size(), "method", "OR_TOOLS_VRP")
         );
 
+        // Notify Driver
+        String targetDriver = vehicle.getDriverId();
+        if (targetDriver == null || targetDriver.isEmpty()) {
+            targetDriver = "driver_t101";
+        }
+
+        notificationService.sendNotification(
+                targetDriver,
+                com.nirvana.wastewise.enums.NotificationType.ROUTE_OPTIMIZED,
+                "🚦 New Route Dispatched: " + savedRoute.getRouteCode(),
+                "Admin dispatched an optimized route with " + stops.size() + " stops. Total distance: " + savedRoute.getTotalDistanceKm() + " km.",
+                savedRoute.getId(),
+                "Route"
+        );
+        notificationService.broadcastEvent("ROUTE_DISPATCHED", savedRoute);
+
         return savedRoute;
     }
 
@@ -128,6 +145,22 @@ public class RouteService {
                 saved.getRouteCode(),
                 Map.of("criticalIncidentId", criticalIncidentId, "insertedAt", 1)
         );
+
+        // Urgent Alert to Driver
+        String targetDriver = route.getDriverId();
+        if (targetDriver == null || targetDriver.isEmpty()) {
+            targetDriver = "driver_t101";
+        }
+
+        notificationService.sendNotification(
+                targetDriver,
+                com.nirvana.wastewise.enums.NotificationType.ROUTE_REOPTIMIZED,
+                "🚨 URGENT: Critical Incident Inserted (" + criticalIncidentId + ")",
+                "Critical report " + criticalIncidentId + " has been dynamically assigned as Stop #1 on your route. Address: " + criticalIncident.getAddress() + ".",
+                saved.getId(),
+                "Route"
+        );
+        notificationService.broadcastEvent("ROUTE_REOPTIMIZED", saved);
 
         return saved;
     }

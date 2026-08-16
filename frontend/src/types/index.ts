@@ -245,6 +245,8 @@ export interface Notification {
   message: string;
   relatedId?: string;
   relatedType?: string;
+  referenceId?: string;
+  referenceType?: string;
   read: boolean;
   createdAt: string;
 }

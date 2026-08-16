@@ -60,8 +60,18 @@ export default function ComplaintDetail() {
       await api.post(`/incidents/${id}/assign`, {
         vehicleId: selectedVehicle,
       });
-      setActionMessage(`🚛 Vehicle ${selectedVehicle} assigned & dispatched to ${complaint?.incidentId || id}!`);
+      setActionMessage(`🚛 Vehicle ${selectedVehicle} assigned & dispatched to ${complaint?.incidentId || id}! Driver notified.`);
       if (complaint) setComplaint({ ...complaint, status: 'ASSIGNED', assignedVehicleId: selectedVehicle });
+      window.dispatchEvent(
+        new CustomEvent('waste:incident_update', {
+          detail: {
+            incidentId: complaint?.incidentId || id,
+            vehicleId: selectedVehicle,
+            address: complaint?.address,
+            priorityScore: complaint?.priorityScore || 90,
+          },
+        })
+      );
     } catch {
       setActionMessage(`Failed to dispatch vehicle. Please try again.`);
     }

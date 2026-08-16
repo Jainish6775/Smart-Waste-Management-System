@@ -36,13 +36,6 @@ export const Navbar: React.FC = () => {
             </div>
           </Link>
 
-          {/* Navigation Links */}
-          <div className="hidden md:flex items-center gap-6 text-sm font-semibold text-slate-300">
-            <a href="#innovations" className="hover:text-emerald-400 transition-colors">Innovations</a>
-            <a href="#city-status" className="hover:text-emerald-400 transition-colors">City Status</a>
-            <a href="#architecture" className="hover:text-emerald-400 transition-colors">Architecture</a>
-          </div>
-
           {/* Action CTAs & Theme Toggle */}
           <div className="flex items-center gap-3">
             <ThemeToggle />
@@ -63,20 +56,12 @@ export const Navbar: React.FC = () => {
                 </button>
               </>
             ) : (
-              <>
-                <Link
-                  to="/login"
-                  className="px-4 py-2 text-sm font-semibold text-slate-300 hover:text-white transition-colors"
-                >
-                  Sign In
-                </Link>
-                <Link
-                  to="/register"
-                  className="px-4 py-2 text-sm font-bold text-white bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 rounded-xl shadow-lg shadow-emerald-950/50 transition-all transform hover:-translate-y-0.5"
-                >
-                  Report Waste
-                </Link>
-              </>
+              <Link
+                to="/login"
+                className="px-4 py-2 text-sm font-bold text-emerald-400 bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 rounded-xl transition-all"
+              >
+                Sign In
+              </Link>
             )}
           </div>
         </div>

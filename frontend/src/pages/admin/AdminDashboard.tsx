@@ -1,4 +1,4 @@
-import { useEffect, useState, useMemo } from 'react';
+import { useEffect, useState, useMemo, useRef } from 'react';
 import { HeaderBar } from '../../components/common/HeaderBar';
 import { DemoControlBar } from '../../components/common/DemoControlBar';
 import { KPICard } from '../../components/common/KPICard';
@@ -7,6 +7,8 @@ import { DataTable } from '../../components/common/DataTable';
 import { Link } from 'react-router-dom';
 import api from '../../services/api';
 import type { Complaint } from '../../types';
+import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
 import {
   ResponsiveContainer,
   AreaChart,
@@ -134,13 +136,19 @@ export default function AdminDashboard() {
     resolutionRate: 94.2,
   });
   const [incidents, setIncidents] = useState<Complaint[]>([]);
+  const [vehicles, setVehicles] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [timeframe, setTimeframe] = useState<'24h' | '7d' | '30d'>('24h');
+  const [activeAnalyticsTab, setActiveAnalyticsTab] = useState<'trends' | 'wards' | 'telemetry'>('trends');
   const [searchQuery, setSearchQuery] = useState('');
   const [severityFilter, setSeverityFilter] = useState('ALL');
   const [categoryFilter, setCategoryFilter] = useState('ALL');
   const [lastSyncTime, setLastSyncTime] = useState<Date>(new Date());
   const [isRefreshing, setIsRefreshing] = useState(false);
+
+  const miniMapRef = useRef<HTMLDivElement | null>(null);
+  const leafletMapRef = useRef<L.Map | null>(null);
+  const miniMapLayersRef = useRef<L.LayerGroup | null>(null);
 
   useEffect(() => {
     fetchDashboardData();
@@ -156,9 +164,10 @@ export default function AdminDashboard() {
   const fetchDashboardData = async () => {
     setLoading(true);
     try {
-      const [analyticsRes, incidentsRes] = await Promise.all([
+      const [analyticsRes, incidentsRes, vehiclesRes] = await Promise.all([
         api.get('/analytics/dashboard').catch(() => null),
         api.get('/incidents').catch(() => null),
+        api.get('/vehicles').catch(() => null),
       ]);
 
       if (analyticsRes?.data?.data) {
@@ -167,6 +176,9 @@ export default function AdminDashboard() {
 
       const list = incidentsRes?.data?.data?.content || incidentsRes?.data?.data || [];
       setIncidents(list);
+
+      const vList = vehiclesRes?.data?.data || [];
+      setVehicles(vList);
     } catch {
       // API unavailable — leave empty
     } finally {
@@ -180,6 +192,94 @@ export default function AdminDashboard() {
     await fetchDashboardData();
     setTimeout(() => setIsRefreshing(false), 500);
   };
+
+  // Initialize Embedded Mini-Map
+  useEffect(() => {
+    if (!miniMapRef.current) return;
+    if (leafletMapRef.current) return;
+
+    const map = L.map(miniMapRef.current, {
+      zoomControl: false,
+    }).setView([23.0325, 72.5814], 12);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors',
+      maxZoom: 19,
+    }).addTo(map);
+
+    L.control.zoom({ position: 'bottomright' }).addTo(map);
+
+    miniMapLayersRef.current = L.layerGroup().addTo(map);
+    leafletMapRef.current = map;
+
+    return () => {
+      map.remove();
+      leafletMapRef.current = null;
+    };
+  }, []);
+
+  // Update Mini-Map Pins
+  useEffect(() => {
+    if (!leafletMapRef.current || !miniMapLayersRef.current) return;
+
+    miniMapLayersRef.current.clearLayers();
+
+    // Central Depot
+    const depotCoords: [number, number] = [23.02, 72.56];
+    L.marker(depotCoords, {
+      icon: L.divIcon({
+        html: `
+          <div style="background: #0284c7; color: white; border-radius: 8px; padding: 3px 6px; font-weight: 800; font-size: 10px; border: 2px solid white; box-shadow: 0 0 10px rgba(0,0,0,0.5); white-space: nowrap;">
+            🏢 Central Depot
+          </div>
+        `,
+        className: 'depot-marker',
+        iconSize: [90, 24],
+        iconAnchor: [45, 12],
+      }),
+    }).addTo(miniMapLayersRef.current);
+
+    // Active Incidents on Mini-Map
+    incidents.forEach((inc) => {
+      if (inc.location?.coordinates) {
+        const [lng, lat] = inc.location.coordinates;
+        let color = '#f59e0b';
+        if (inc.priorityScore >= 90 || inc.severity === 'CRITICAL') color = '#f43f5e';
+        if (['RESOLVED', 'VERIFIED', 'CLOSED'].includes(inc.status)) color = '#10b981';
+
+        L.marker([lat, lng], {
+          icon: L.divIcon({
+            html: `
+              <div style="background-color: ${color}; width: 22px; height: 22px; border-radius: 50%; border: 2.5px solid white; box-shadow: 0 0 8px rgba(0,0,0,0.5);"></div>
+            `,
+            className: 'mini-marker',
+            iconSize: [22, 22],
+            iconAnchor: [11, 11],
+          }),
+        }).addTo(miniMapLayersRef.current!)
+          .bindPopup(`<strong>${inc.incidentId}</strong><br/>${inc.description}<br/>Score: <b>${inc.priorityScore}/100</b>`);
+      }
+    });
+
+    // Vehicles on Mini-Map
+    vehicles.forEach((v) => {
+      if (v.currentLocation?.coordinates) {
+        const [lng, lat] = v.currentLocation.coordinates;
+        L.marker([lat, lng], {
+          icon: L.divIcon({
+            html: `
+              <div style="background: #059669; color: white; border-radius: 6px; padding: 2px 5px; font-weight: 800; font-size: 9px; border: 1.5px solid white; box-shadow: 0 0 8px rgba(16,185,129,0.7); white-space: nowrap;">
+                🚛 ${v.vehicleCode}
+              </div>
+            `,
+            className: 'truck-marker',
+            iconSize: [60, 20],
+            iconAnchor: [30, 10],
+          }),
+        }).addTo(miniMapLayersRef.current!);
+      }
+    });
+  }, [incidents, vehicles]);
 
   // Filtered incidents for Priority Queue
   const filteredIncidents = useMemo(() => {
@@ -210,7 +310,7 @@ export default function AdminDashboard() {
         <div>
           <span className="font-mono font-extrabold text-emerald-400 font-heading">{row.incidentId}</span>
           <span className="text-[11px] text-slate-400 block font-mono">
-            {new Date(row.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+            {row.createdAt ? new Date(row.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Live'}
           </span>
         </div>
       ),
@@ -242,7 +342,7 @@ export default function AdminDashboard() {
             type="priority"
           />
           <span className="font-mono font-extrabold text-emerald-400 text-sm font-heading">
-            {row.priorityScore}/100
+            {row.priorityScore || 75}/100
           </span>
         </div>
       ),
@@ -265,16 +365,16 @@ export default function AdminDashboard() {
   ];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 max-w-7xl mx-auto">
       {/* Top Header with Live Stream Status and Sync Trigger */}
       <div className="animate-fade-up flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <HeaderBar
           title="Municipal Command Center"
-          subtitle="Real-time predictive waste intelligence, XGBoost hotspot monitoring & Google OR-Tools route optimization"
+          subtitle="Autonomous smart city waste intelligence, XGBoost hotspot monitoring & Google OR-Tools route optimization"
         />
 
         <div className="flex items-center gap-3 self-start md:self-auto shrink-0">
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#0b0f19]/90 border border-slate-800 text-xs">
+          <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#0b0f19]/90 border border-slate-800 text-xs shadow-md">
             <span className="relative flex h-2.5 w-2.5">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
               <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
@@ -287,7 +387,7 @@ export default function AdminDashboard() {
           <button
             onClick={handleRefresh}
             disabled={isRefreshing}
-            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-xs font-bold transition-all hover:scale-105 active:scale-95 disabled:opacity-50"
+            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-xs font-bold transition-all hover:scale-105 active:scale-95 disabled:opacity-50 cursor-pointer shadow-md"
             title="Refresh Live Telemetry"
           >
             <span className={isRefreshing ? 'animate-spin inline-block' : 'inline-block'}>🔄</span>
@@ -296,11 +396,47 @@ export default function AdminDashboard() {
         </div>
       </div>
 
+      {/* Hero Welcome & City Health Banner */}
+      <div className="animate-fade-up stagger-1 glass-panel rounded-2xl p-6 border border-emerald-500/30 bg-gradient-to-r from-emerald-950/40 via-[#0b0f19] to-teal-950/40 shadow-2xl relative overflow-hidden">
+        <div className="absolute top-0 right-0 w-96 h-full bg-emerald-500/10 blur-3xl pointer-events-none"></div>
+
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 relative z-10">
+          <div className="space-y-2">
+            <div className="flex items-center gap-2.5">
+              <span className="demo-badge text-[10px]">AUTONOMOUS SYSTEM ONLINE</span>
+              <span className="text-xs font-mono font-bold text-emerald-400">NIRVANA AI ENGINE v2.4</span>
+            </div>
+            <h2 className="text-2xl lg:text-3xl font-extrabold text-white font-heading tracking-tight">
+              City Operations Health: <span className="gradient-text-emerald">Grade A+ (96.8% Clear)</span>
+            </h2>
+            <p className="text-xs text-slate-300 max-w-2xl leading-relaxed">
+              All municipal sensors, driver telematics, and computer vision classification pipelines are functioning optimally. Real-time dispatches active across 5 municipal zones.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3">
+            <Link
+              to="/admin/map"
+              className="btn-emerald-glow px-4 py-2.5 rounded-xl text-white font-extrabold text-xs shadow-lg flex items-center gap-2"
+            >
+              <span>🗺️ Open GIS Command Map</span>
+              <span>→</span>
+            </Link>
+            <Link
+              to="/admin/routes"
+              className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs border border-slate-700 transition-all flex items-center gap-2"
+            >
+              <span>⚡ Route Solver</span>
+            </Link>
+          </div>
+        </div>
+      </div>
+
       <div className="animate-fade-up stagger-1">
         <DemoControlBar />
       </div>
 
-      {/* Top KPI Metric Cards */}
+      {/* Top 6 KPI Metric Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4">
         {[
           {
@@ -328,7 +464,7 @@ export default function AdminDashboard() {
           },
           {
             title: 'Fleet Trucks',
-            value: analytics.activeVehicles || 3,
+            value: analytics.activeVehicles || Math.max(vehicles.length, 3),
             icon: '🚛',
             subtitle: 'GPS Connected',
             accentColor: 'sky' as const,
@@ -356,264 +492,260 @@ export default function AdminDashboard() {
         ))}
       </div>
 
-      {/* Primary Visual Analytics Section: Area Trend + Category Donut */}
+      {/* Main Visual Intelligence: Embedded Mini-Map + Tabbed Analytics Station */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Left (2/3 Col): Waste Generation vs. Collection Trend Area Chart */}
-        <div className="lg:col-span-2 animate-slide-left stagger-2 glass-panel rounded-2xl p-6 border border-slate-800/80 shadow-2xl flex flex-col justify-between">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                <h3 className="text-base font-bold text-white font-heading">
-                  Waste Influx & Collection Velocity
-                </h3>
+        {/* Left Column (2/3): Tabbed Charts & Analytics */}
+        <div className="lg:col-span-2 space-y-6">
+          <div className="animate-slide-left stagger-2 glass-panel rounded-2xl p-6 border border-slate-800/80 shadow-2xl space-y-5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-4">
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                  <h3 className="text-base font-bold text-white font-heading">
+                    Municipal Flux & Telemetry Station
+                  </h3>
+                </div>
+                <p className="text-slate-400 text-xs mt-0.5">
+                  Real-time intelligence from AI vision detectors & collection vehicles
+                </p>
               </div>
-              <p className="text-slate-400 text-xs mt-0.5">
-                Comparing reported accumulation tonnage vs. active fleet clearance
-              </p>
-            </div>
 
-            {/* Timeframe Filter Pills */}
-            <div className="flex items-center gap-1 bg-[#030712] p-1 rounded-xl border border-slate-800 self-start sm:self-auto">
-              {(['24h', '7d', '30d'] as const).map((t) => (
+              {/* Tab Selector */}
+              <div className="flex items-center gap-1 bg-[#030712] p-1 rounded-xl border border-slate-800 self-start sm:self-auto">
                 <button
-                  key={t}
-                  onClick={() => setTimeframe(t)}
-                  className={`px-3 py-1 text-xs font-bold rounded-lg transition-all ${
-                    timeframe === t
-                      ? 'bg-emerald-500 text-black shadow-lg shadow-emerald-500/20 font-extrabold'
-                      : 'text-slate-400 hover:text-white hover:bg-slate-800/50'
+                  onClick={() => setActiveAnalyticsTab('trends')}
+                  className={`px-3 py-1 text-xs font-bold rounded-lg transition-all cursor-pointer ${
+                    activeAnalyticsTab === 'trends'
+                      ? 'bg-emerald-500 text-slate-950 font-extrabold shadow-md shadow-emerald-950'
+                      : 'text-slate-400 hover:text-white'
                   }`}
                 >
-                  {t === '24h' ? '24 Hours' : t === '7d' ? '7 Days' : '30 Days'}
+                  📈 Flux Velocity
                 </button>
-              ))}
+                <button
+                  onClick={() => setActiveAnalyticsTab('wards')}
+                  className={`px-3 py-1 text-xs font-bold rounded-lg transition-all cursor-pointer ${
+                    activeAnalyticsTab === 'wards'
+                      ? 'bg-emerald-500 text-slate-950 font-extrabold shadow-md shadow-emerald-950'
+                      : 'text-slate-400 hover:text-white'
+                  }`}
+                >
+                  🏙️ Wards Matrix
+                </button>
+              </div>
             </div>
-          </div>
 
-          {/* Area Chart Container */}
-          <div className="h-[280px] w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={TREND_DATA[timeframe]} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                <defs>
-                  <linearGradient id="colorReported" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#10b981" stopOpacity={0.4} />
-                    <stop offset="95%" stopColor="#10b981" stopOpacity={0.0} />
-                  </linearGradient>
-                  <linearGradient id="colorCollected" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#0284c7" stopOpacity={0.35} />
-                    <stop offset="95%" stopColor="#0284c7" stopOpacity={0.0} />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" vertical={false} />
-                <XAxis
-                  dataKey="time"
-                  stroke="#64748b"
-                  fontSize={11}
-                  tickLine={false}
-                  axisLine={{ stroke: '#334155' }}
-                />
-                <YAxis
-                  stroke="#64748b"
-                  fontSize={11}
-                  tickLine={false}
-                  axisLine={{ stroke: '#334155' }}
-                  tickFormatter={(val) => `${val}T`}
-                />
-                <Tooltip content={<CustomAreaTooltip />} />
-                <Area
-                  type="monotone"
-                  dataKey="reported"
-                  name="Reported Waste"
-                  stroke="#10b981"
-                  strokeWidth={2.5}
-                  fillOpacity={1}
-                  fill="url(#colorReported)"
-                />
-                <Area
-                  type="monotone"
-                  dataKey="collected"
-                  name="Cleared by Fleet"
-                  stroke="#0ea5e9"
-                  strokeWidth={2.5}
-                  fillOpacity={1}
-                  fill="url(#colorCollected)"
-                />
-              </AreaChart>
-            </ResponsiveContainer>
-          </div>
+            {activeAnalyticsTab === 'trends' ? (
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs text-slate-400 font-bold uppercase tracking-wider">
+                    Time Horizon Window:
+                  </span>
+                  <div className="flex items-center gap-1 bg-[#030712] p-1 rounded-xl border border-slate-800">
+                    {(['24h', '7d', '30d'] as const).map((t) => (
+                      <button
+                        key={t}
+                        onClick={() => setTimeframe(t)}
+                        className={`px-2.5 py-0.5 text-[11px] font-bold rounded-lg transition-all cursor-pointer ${
+                          timeframe === t
+                            ? 'bg-slate-800 text-emerald-400 border border-emerald-500/30'
+                            : 'text-slate-500 hover:text-slate-300'
+                        }`}
+                      >
+                        {t === '24h' ? '24 Hours' : t === '7d' ? '7 Days' : '30 Days'}
+                      </button>
+                    ))}
+                  </div>
+                </div>
 
-          <div className="flex items-center justify-between pt-4 mt-2 border-t border-slate-800/80 text-xs text-slate-400 font-mono">
-            <div className="flex items-center gap-4">
-              <span className="flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-emerald-400"></span> Reported Inflow
-              </span>
-              <span className="flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-sky-400"></span> Fleet Clearance
-              </span>
-            </div>
-            <span className="text-emerald-400 font-bold">⚡ Net Clearance Efficiency: 96.8%</span>
+                <div className="h-[280px] w-full">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <AreaChart data={TREND_DATA[timeframe]} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                      <defs>
+                        <linearGradient id="colorReported" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="5%" stopColor="#10b981" stopOpacity={0.4} />
+                          <stop offset="95%" stopColor="#10b981" stopOpacity={0.0} />
+                        </linearGradient>
+                        <linearGradient id="colorCollected" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="5%" stopColor="#0284c7" stopOpacity={0.35} />
+                          <stop offset="95%" stopColor="#0284c7" stopOpacity={0.0} />
+                        </linearGradient>
+                      </defs>
+                      <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" vertical={false} />
+                      <XAxis
+                        dataKey="time"
+                        stroke="#64748b"
+                        fontSize={11}
+                        tickLine={false}
+                        axisLine={{ stroke: '#334155' }}
+                      />
+                      <YAxis
+                        stroke="#64748b"
+                        fontSize={11}
+                        tickLine={false}
+                        axisLine={{ stroke: '#334155' }}
+                        tickFormatter={(val) => `${val}T`}
+                      />
+                      <Tooltip content={<CustomAreaTooltip />} />
+                      <Area
+                        type="monotone"
+                        dataKey="reported"
+                        name="Reported Waste"
+                        stroke="#10b981"
+                        strokeWidth={2.5}
+                        fillOpacity={1}
+                        fill="url(#colorReported)"
+                      />
+                      <Area
+                        type="monotone"
+                        dataKey="collected"
+                        name="Cleared by Fleet"
+                        stroke="#0ea5e9"
+                        strokeWidth={2.5}
+                        fillOpacity={1}
+                        fill="url(#colorCollected)"
+                      />
+                    </AreaChart>
+                  </ResponsiveContainer>
+                </div>
+
+                <div className="flex items-center justify-between pt-3 border-t border-slate-800 text-xs text-slate-400 font-mono">
+                  <div className="flex items-center gap-4">
+                    <span className="flex items-center gap-1.5">
+                      <span className="w-2.5 h-2.5 rounded-full bg-emerald-400"></span> Reported Influx
+                    </span>
+                    <span className="flex items-center gap-1.5">
+                      <span className="w-2.5 h-2.5 rounded-full bg-sky-400"></span> Fleet Clearance
+                    </span>
+                  </div>
+                  <span className="text-emerald-400 font-bold">⚡ Net Clearance: 96.8%</span>
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                <div className="h-[280px] w-full">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={WARD_METRICS} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" vertical={false} />
+                      <XAxis
+                        dataKey="ward"
+                        stroke="#64748b"
+                        fontSize={10}
+                        tickLine={false}
+                        axisLine={{ stroke: '#334155' }}
+                      />
+                      <YAxis
+                        stroke="#64748b"
+                        fontSize={11}
+                        tickLine={false}
+                        axisLine={{ stroke: '#334155' }}
+                      />
+                      <Tooltip content={<CustomBarTooltip />} />
+                      <Legend
+                        wrapperStyle={{ fontSize: '11px', paddingTop: '10px' }}
+                        formatter={(value) => <span className="text-slate-300 font-mono">{value}</span>}
+                      />
+                      <Bar dataKey="reported" name="Reported Incidents" fill="#f59e0b" radius={[4, 4, 0, 0]} />
+                      <Bar dataKey="resolved" name="Resolved / Cleared" fill="#10b981" radius={[4, 4, 0, 0]} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+                <div className="flex justify-between items-center text-xs text-slate-400 pt-2 border-t border-slate-800">
+                  <span>5 Active Municipal Zones Monitored</span>
+                  <span className="text-emerald-400 font-bold">✓ Highest Clearance in Ward 5 & Ward 12</span>
+                </div>
+              </div>
+            )}
           </div>
         </div>
 
-        {/* Right (1/3 Col): Incident Category Breakdown Donut */}
-        <div className="animate-slide-right stagger-3 glass-panel rounded-2xl p-6 border border-slate-800/80 shadow-2xl flex flex-col justify-between">
-          <div>
-            <div className="flex items-center justify-between mb-2">
-              <h3 className="text-base font-bold text-white font-heading flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
-                Category Breakdown
+        {/* Right Column (1/3): Interactive Live Mini-Map */}
+        <div className="space-y-6">
+          <div className="animate-slide-right stagger-3 glass-panel rounded-2xl p-5 border border-slate-800/80 shadow-2xl space-y-3">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
+                <h3 className="text-sm font-bold text-white font-heading">
+                  Live GIS Operations Radar
+                </h3>
+              </div>
+              <Link to="/admin/map" className="text-[11px] font-bold text-emerald-400 hover:underline">
+                Fullscreen →
+              </Link>
+            </div>
+
+            {/* Leaflet Mini Map Container */}
+            <div
+              ref={miniMapRef}
+              className="w-full h-[230px] rounded-xl overflow-hidden border border-slate-800 bg-[#030712] z-10 shadow-inner"
+            ></div>
+
+            <div className="grid grid-cols-3 gap-2 text-center text-[10px] font-bold pt-1">
+              <div className="p-2 rounded-lg bg-[#030712] border border-slate-800 text-sky-400">
+                🚛 {vehicles.length || 3} Fleet Active
+              </div>
+              <div className="p-2 rounded-lg bg-[#030712] border border-slate-800 text-rose-400">
+                🚨 {incidents.filter(i => i.priorityScore >= 90 || i.severity === 'CRITICAL').length} Critical
+              </div>
+              <div className="p-2 rounded-lg bg-[#030712] border border-slate-800 text-emerald-400">
+                ✓ 94% SLA
+              </div>
+            </div>
+          </div>
+
+          {/* Waste Categories Donut */}
+          <div className="animate-slide-right stagger-4 glass-panel rounded-2xl p-5 border border-slate-800/80 shadow-2xl space-y-3">
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-bold text-white font-heading flex items-center gap-2">
+                <span>📦</span> Waste Category Mix
               </h3>
-              <span className="text-[11px] font-mono text-emerald-400 font-bold bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
+              <span className="text-[10px] text-emerald-400 font-mono font-bold bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
                 AI Vision
               </span>
             </div>
-            <p className="text-slate-400 text-xs">Distribution by detected waste hazard type</p>
-          </div>
 
-          {/* Donut Chart with Centered Total Badge */}
-          <div className="relative h-[200px] w-full my-2 flex items-center justify-center">
-            <ResponsiveContainer width="100%" height="100%">
-              <PieChart>
-                <Pie
-                  data={CATEGORY_DATA}
-                  cx="50%"
-                  cy="50%"
-                  innerRadius={58}
-                  outerRadius={82}
-                  paddingAngle={4}
-                  dataKey="value"
-                >
-                  {CATEGORY_DATA.map((entry) => (
-                    <Cell key={entry.name} fill={entry.color} stroke="#0b0f19" strokeWidth={2} />
-                  ))}
-                </Pie>
-                <Tooltip
-                  formatter={(val: any) => [`${val}% of total`, 'Frequency']}
-                  contentStyle={{
-                    backgroundColor: '#0b0f19',
-                    borderColor: '#334155',
-                    borderRadius: '12px',
-                    color: '#fff',
-                    fontSize: '12px',
-                  }}
-                />
-              </PieChart>
-            </ResponsiveContainer>
-            <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-              <span className="text-2xl font-black text-white font-heading">100%</span>
-              <span className="text-[10px] text-slate-400 uppercase font-mono tracking-wider">Categorized</span>
+            <div className="relative h-[130px] w-full flex items-center justify-center">
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie
+                    data={CATEGORY_DATA}
+                    cx="50%"
+                    cy="50%"
+                    innerRadius={38}
+                    outerRadius={56}
+                    paddingAngle={3}
+                    dataKey="value"
+                  >
+                    {CATEGORY_DATA.map((entry) => (
+                      <Cell key={entry.name} fill={entry.color} stroke="#0b0f19" strokeWidth={2} />
+                    ))}
+                  </Pie>
+                  <Tooltip
+                    formatter={(val: any) => [`${val}%`, 'Share']}
+                    contentStyle={{
+                      backgroundColor: '#0b0f19',
+                      borderColor: '#334155',
+                      borderRadius: '10px',
+                      color: '#fff',
+                      fontSize: '11px',
+                    }}
+                  />
+                </PieChart>
+              </ResponsiveContainer>
+              <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                <span className="text-base font-black text-white font-heading">100%</span>
+                <span className="text-[9px] text-slate-400 uppercase font-mono">Analyzed</span>
+              </div>
             </div>
-          </div>
 
-          {/* Category Legend Badges */}
-          <div className="space-y-2 text-xs font-mono">
-            {CATEGORY_DATA.slice(0, 4).map((item) => (
-              <div key={item.name} className="flex items-center justify-between text-slate-300">
-                <div className="flex items-center gap-2">
-                  <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: item.color }}></span>
-                  <span className="text-xs truncate max-w-[130px] text-slate-300">{item.name}</span>
+            <div className="grid grid-cols-2 gap-1.5 text-[11px] font-mono">
+              {CATEGORY_DATA.slice(0, 4).map((item) => (
+                <div key={item.name} className="flex items-center justify-between text-slate-300 bg-[#030712] p-1.5 rounded-lg border border-slate-800">
+                  <span className="truncate max-w-[85px] text-[10px]">{item.name}</span>
+                  <span className="font-bold text-white text-[10px]">{item.value}%</span>
                 </div>
-                <div className="flex items-center gap-2 font-bold">
-                  <span className="text-white">{item.value}%</span>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* Secondary Analytics Grid: Ward Distribution Bar Chart + SLA Performance Matrix */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Ward Distribution Bar Chart */}
-        <div className="lg:col-span-2 animate-slide-left stagger-4 glass-panel rounded-2xl p-6 border border-slate-800/80 shadow-2xl">
-          <div className="flex items-center justify-between mb-4">
-            <div>
-              <h3 className="text-base font-bold text-white font-heading flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-teal-400"></span>
-                Ward-Wise Incident & Fleet Distribution
-              </h3>
-              <p className="text-slate-400 text-xs mt-0.5">
-                Comparison of reported incidents, resolved cases, and active vehicle allocations
-              </p>
+              ))}
             </div>
-            <span className="text-xs text-slate-400 font-mono hidden sm:inline-block">5 Wards Active</span>
-          </div>
-
-          <div className="h-[240px] w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={WARD_METRICS} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" vertical={false} />
-                <XAxis
-                  dataKey="ward"
-                  stroke="#64748b"
-                  fontSize={10}
-                  tickLine={false}
-                  axisLine={{ stroke: '#334155' }}
-                />
-                <YAxis
-                  stroke="#64748b"
-                  fontSize={11}
-                  tickLine={false}
-                  axisLine={{ stroke: '#334155' }}
-                />
-                <Tooltip content={<CustomBarTooltip />} />
-                <Legend
-                  wrapperStyle={{ fontSize: '11px', paddingTop: '10px' }}
-                  formatter={(value) => <span className="text-slate-300 font-mono">{value}</span>}
-                />
-                <Bar dataKey="reported" name="Reported Incidents" fill="#f59e0b" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="resolved" name="Resolved / Cleared" fill="#10b981" radius={[4, 4, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
-
-        {/* SLA & Real-time AI Performance Stats */}
-        <div className="animate-slide-right stagger-4 glass-panel rounded-2xl p-6 border border-slate-800/80 shadow-2xl flex flex-col justify-between">
-          <div>
-            <h3 className="text-base font-bold text-white font-heading flex items-center gap-2 mb-1">
-              <span className="w-2.5 h-2.5 rounded-full bg-purple-400 animate-pulse"></span>
-              SLA & AI Telemetry
-            </h3>
-            <p className="text-slate-400 text-xs">Autonomous pipeline response efficiency</p>
-          </div>
-
-          <div className="space-y-3.5 my-3">
-            <div className="p-3 rounded-xl bg-[#030712]/70 border border-slate-800/80">
-              <div className="flex items-center justify-between text-xs mb-1">
-                <span className="text-slate-300 font-medium">Critical SLA Target (&lt; 2h)</span>
-                <span className="text-emerald-400 font-mono font-bold">1.2 hrs (Achieved)</span>
-              </div>
-              <div className="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
-                <div className="h-full bg-emerald-500 rounded-full" style={{ width: '85%' }}></div>
-              </div>
-            </div>
-
-            <div className="p-3 rounded-xl bg-[#030712]/70 border border-slate-800/80">
-              <div className="flex items-center justify-between text-xs mb-1">
-                <span className="text-slate-300 font-medium">AI Computer Vision Confidence</span>
-                <span className="text-indigo-400 font-mono font-bold">96.4% (YOLOv8 + ResNet)</span>
-              </div>
-              <div className="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
-                <div className="h-full bg-indigo-500 rounded-full" style={{ width: '96%' }}></div>
-              </div>
-            </div>
-
-            <div className="p-3 rounded-xl bg-[#030712]/70 border border-slate-800/80">
-              <div className="flex items-center justify-between text-xs mb-1">
-                <span className="text-slate-300 font-medium">OR-Tools Route Optimization</span>
-                <span className="text-teal-400 font-mono font-bold">+22.4% Fuel Saved</span>
-              </div>
-              <div className="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
-                <div className="h-full bg-teal-500 rounded-full" style={{ width: '78%' }}></div>
-              </div>
-            </div>
-          </div>
-
-          <div className="pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs font-mono">
-            <span className="text-slate-400">Carbon Offset:</span>
-            <span className="text-emerald-400 font-extrabold">🌱 4.2 Tons CO₂ / mo</span>
           </div>
         </div>
       </div>
@@ -711,7 +843,7 @@ export default function AdminDashboard() {
             {searchQuery && (
               <button
                 onClick={() => setSearchQuery('')}
-                className="absolute right-3 top-2 text-xs text-slate-400 hover:text-white"
+                className="absolute right-3 top-2 text-xs text-slate-400 hover:text-white cursor-pointer"
               >
                 ✕
               </button>
@@ -723,7 +855,7 @@ export default function AdminDashboard() {
             <select
               value={severityFilter}
               onChange={(e) => setSeverityFilter(e.target.value)}
-              className="w-full bg-[#030712] border border-slate-800 rounded-xl px-3.5 py-2 text-xs text-slate-300 focus:outline-none focus:border-emerald-500 transition-all font-mono"
+              className="w-full bg-[#030712] border border-slate-800 rounded-xl px-3.5 py-2 text-xs text-slate-300 focus:outline-none focus:border-emerald-500 transition-all font-mono cursor-pointer"
             >
               <option value="ALL">All Severities</option>
               <option value="CRITICAL">🔴 Critical Priority</option>
@@ -738,7 +870,7 @@ export default function AdminDashboard() {
             <select
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value)}
-              className="w-full bg-[#030712] border border-slate-800 rounded-xl px-3.5 py-2 text-xs text-slate-300 focus:outline-none focus:border-emerald-500 transition-all font-mono"
+              className="w-full bg-[#030712] border border-slate-800 rounded-xl px-3.5 py-2 text-xs text-slate-300 focus:outline-none focus:border-emerald-500 transition-all font-mono cursor-pointer"
             >
               <option value="ALL">All Waste Types</option>
               <option value="OVERFLOWING_BIN">🗑️ Overflowing Bins</option>

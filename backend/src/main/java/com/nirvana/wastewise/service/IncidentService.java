@@ -3,6 +3,7 @@ package com.nirvana.wastewise.service;
 import com.nirvana.wastewise.document.*;
 import com.nirvana.wastewise.exception.ResourceNotFoundException;
 import com.nirvana.wastewise.repository.IncidentRepository;
+import com.nirvana.wastewise.repository.VehicleRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -21,6 +22,7 @@ import java.util.*;
 public class IncidentService {
 
     private final IncidentRepository incidentRepository;
+    private final VehicleRepository vehicleRepository;
     private final FileStorageService fileStorageService;
     private final AIServiceClient aiServiceClient;
     private final PriorityEngine priorityEngine;
@@ -206,6 +208,8 @@ public class IncidentService {
         );
 
         notificationService.broadcastEvent("INCIDENT_ASSIGNED", updated);
+
+        // 1. Notify Citizen
         if (updated.getReportedBy() != null) {
             notificationService.sendNotification(
                     updated.getReportedBy(),
@@ -216,6 +220,23 @@ public class IncidentService {
                     "Incident"
             );
         }
+
+        // 2. Notify Assigned Driver
+        String targetDriver = driverId;
+        if (targetDriver == null || targetDriver.isEmpty()) {
+            targetDriver = vehicleRepository.findByVehicleCode(vehicleId)
+                    .map(Vehicle::getDriverId)
+                    .orElse("driver_t101");
+        }
+
+        notificationService.sendNotification(
+                targetDriver,
+                com.nirvana.wastewise.enums.NotificationType.VEHICLE_ASSIGNED,
+                "🚨 New Waste Collection Assigned: " + updated.getIncidentId(),
+                "Admin assigned you report " + updated.getIncidentId() + " at " + (updated.getAddress() != null ? updated.getAddress() : "assigned location") + ". Priority: " + updated.getPriorityScore() + "/100.",
+                updated.getIncidentId(),
+                "Incident"
+        );
 
         return updated;
     }
