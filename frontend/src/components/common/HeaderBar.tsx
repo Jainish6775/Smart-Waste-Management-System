@@ -1,5 +1,6 @@
 import React from 'react';
 import { useAuth } from '../../context/AuthContext';
+import { ThemeToggle } from '../../context/ThemeContext';
 
 interface HeaderBarProps {
   title: string;
@@ -22,14 +23,17 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({ title, subtitle }) => {
         {subtitle && <p className="text-xs text-slate-300 font-medium mt-1">{subtitle}</p>}
       </div>
 
-      {/* User Info Capsule */}
-      <div className="flex items-center gap-2 relative z-10">
-        <div className="w-8.5 h-8.5 rounded-full bg-gradient-to-tr from-emerald-600 to-teal-400 flex items-center justify-center font-bold text-xs text-white shadow-md shadow-emerald-950">
-          {user?.name?.charAt(0) || 'U'}
-        </div>
-        <div className="hidden sm:block text-left">
-          <div className="text-xs font-extrabold text-white leading-tight">{user?.name}</div>
-          <div className="text-[10px] text-emerald-400 font-mono font-bold">{user?.role}</div>
+      {/* Action Area with Theme Toggle & User Info Capsule */}
+      <div className="flex items-center gap-3 relative z-10">
+        <ThemeToggle />
+        <div className="flex items-center gap-2 pl-2 border-l border-slate-700/60">
+          <div className="w-8.5 h-8.5 rounded-full bg-gradient-to-tr from-emerald-600 to-teal-400 flex items-center justify-center font-bold text-xs text-white shadow-md shadow-emerald-950">
+            {user?.name?.charAt(0) || 'U'}
+          </div>
+          <div className="hidden sm:block text-left">
+            <div className="text-xs font-extrabold text-white leading-tight">{user?.name}</div>
+            <div className="text-[10px] text-emerald-400 font-mono font-bold">{user?.role}</div>
+          </div>
         </div>
       </div>
     </header>

@@ -138,6 +138,14 @@ export default function DriverDashboard() {
 
         {loading ? (
           <div className="text-center py-8 text-slate-400 text-xs font-semibold">Loading assigned collection stops...</div>
+        ) : stops.length === 0 ? (
+          <div className="p-8 rounded-xl bg-[#030712]/60 border border-slate-800 text-center space-y-2">
+            <span className="text-3xl block">📍</span>
+            <h4 className="text-white font-bold text-xs">No Active Collection Stops Assigned</h4>
+            <p className="text-slate-400 text-[11px]">
+              When the municipal command center dispatches an incident to your vehicle, your stop sequence will appear here.
+            </p>
+          </div>
         ) : (
           <div className="space-y-3">
             {stops.map((stop: any, idx: number) => (

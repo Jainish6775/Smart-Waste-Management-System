@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { HeaderBar } from '../../components/common/HeaderBar';
 import { KPICard } from '../../components/common/KPICard';
 import api from '../../services/api';
@@ -9,8 +9,24 @@ export default function Vehicles() {
   const [loading, setLoading] = useState(true);
   const [actionAlert, setActionAlert] = useState<string | null>(null);
 
+  // Add Vehicle Modal State
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [vehicleCode, setVehicleCode] = useState('');
+  const [registrationNumber, setRegistrationNumber] = useState('');
+  const [vehicleType, setVehicleType] = useState('COMPACTOR_TRUCK');
+  const [capacity, setCapacity] = useState(5000);
+  const [driverId, setDriverId] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+
   useEffect(() => {
     fetchVehicles();
+
+    const handleLiveUpdate = () => {
+      fetchVehicles();
+    };
+
+    window.addEventListener('waste:incident_update', handleLiveUpdate);
+    return () => window.removeEventListener('waste:incident_update', handleLiveUpdate);
   }, []);
 
   const fetchVehicles = async () => {
@@ -23,6 +39,36 @@ export default function Vehicles() {
       console.error('Could not fetch vehicles', err);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleAddVehicle = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSubmitting(true);
+    try {
+      const payload = {
+        vehicleCode: vehicleCode || `T${100 + vehicles.length + 1}`,
+        registrationNumber: registrationNumber || `GJ-01-WW-${2000 + vehicles.length}`,
+        type: vehicleType,
+        capacity: Number(capacity) || 5000,
+        driverId: driverId || 'Standby Driver',
+        currentLoad: 0,
+        status: 'AVAILABLE',
+      };
+
+      await api.post('/vehicles', payload);
+      setActionAlert(`🚛 New vehicle ${payload.vehicleCode} added to fleet!`);
+      setShowAddModal(false);
+      setVehicleCode('');
+      setRegistrationNumber('');
+      setDriverId('');
+      fetchVehicles();
+      setTimeout(() => setActionAlert(null), 3500);
+    } catch {
+      setActionAlert('Failed to add vehicle. Please try again.');
+      setTimeout(() => setActionAlert(null), 3500);
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -66,11 +112,20 @@ export default function Vehicles() {
 
   return (
     <div className="space-y-6">
-      <div className="animate-fade-up">
-        <HeaderBar
-          title="Fleet Vehicles Tracking"
-          subtitle="GPS tracked waste collection truck fleet, payload weight status & driver assignment"
-        />
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="flex-1 animate-fade-up">
+          <HeaderBar
+            title="Fleet Vehicles Tracking"
+            subtitle="GPS tracked waste collection truck fleet, payload weight status & driver assignment"
+          />
+        </div>
+        <button
+          onClick={() => setShowAddModal(true)}
+          className="btn-emerald-glow px-5 py-2.5 rounded-xl text-white font-bold text-xs shadow-lg whitespace-nowrap cursor-pointer flex items-center gap-2 self-start sm:self-auto shrink-0"
+        >
+          <span>＋</span>
+          <span>Register Vehicle</span>
+        </button>
       </div>
 
       {actionAlert && (
@@ -92,13 +147,27 @@ export default function Vehicles() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {loading ? (
-          <div className="col-span-3 text-center py-12 text-slate-400 text-xs font-semibold">
-            Loading vehicle fleet...
-          </div>
-        ) : (
-          vehicles.map((v, idx) => {
+      {loading ? (
+        <div className="text-center py-12 text-slate-400 text-xs font-semibold">
+          Loading vehicle fleet...
+        </div>
+      ) : vehicles.length === 0 ? (
+        <div className="glass-panel rounded-2xl border border-slate-800 p-12 text-center space-y-4">
+          <span className="text-4xl block">🚛</span>
+          <h3 className="text-white font-bold text-base">No Fleet Vehicles Registered</h3>
+          <p className="text-slate-400 text-xs max-w-md mx-auto">
+            Click "Register Vehicle" to add collection trucks, mini tippers, and compactors to your municipal fleet.
+          </p>
+          <button
+            onClick={() => setShowAddModal(true)}
+            className="btn-emerald-glow px-5 py-2.5 rounded-xl text-white font-bold text-xs shadow-lg cursor-pointer"
+          >
+            ＋ Add First Vehicle
+          </button>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {vehicles.map((v, idx) => {
             const maxCap = v.capacity || 5000;
             const currentL = v.currentLoad || 0;
             const loadPct = Math.round((currentL / maxCap) * 100);
@@ -171,9 +240,106 @@ export default function Vehicles() {
                 </div>
               </div>
             );
-          })
-        )}
-      </div>
+          })}
+        </div>
+      )}
+
+      {/* Add Vehicle Modal */}
+      {showAddModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
+          <div className="bg-[#0b0f19] border border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-5 animate-scale-in">
+            <div className="flex justify-between items-center border-b border-slate-800 pb-3">
+              <h3 className="text-base font-bold text-white font-heading flex items-center gap-2">
+                <span>🚛</span> Register New Fleet Vehicle
+              </h3>
+              <button
+                onClick={() => setShowAddModal(false)}
+                className="text-slate-400 hover:text-white cursor-pointer text-sm"
+              >
+                ✕
+              </button>
+            </div>
+
+            <form onSubmit={handleAddVehicle} className="space-y-4 text-xs">
+              <div>
+                <label className="block text-slate-300 font-semibold mb-1">Vehicle Code</label>
+                <input
+                  type="text"
+                  placeholder="e.g. T104"
+                  value={vehicleCode}
+                  onChange={(e) => setVehicleCode(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl bg-[#030712] border border-slate-700 text-white font-mono focus:outline-none focus:border-emerald-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-slate-300 font-semibold mb-1">License Plate / Reg Number</label>
+                <input
+                  type="text"
+                  placeholder="e.g. GJ-01-WW-2026"
+                  value={registrationNumber}
+                  onChange={(e) => setRegistrationNumber(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl bg-[#030712] border border-slate-700 text-white font-mono focus:outline-none focus:border-emerald-500"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-slate-300 font-semibold mb-1">Vehicle Type</label>
+                  <select
+                    value={vehicleType}
+                    onChange={(e) => setVehicleType(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl bg-[#030712] border border-slate-700 text-white focus:outline-none focus:border-emerald-500"
+                  >
+                    <option value="COMPACTOR_TRUCK">Compactor Truck (5T)</option>
+                    <option value="MINI_TIPPER">Mini Tipper (3T)</option>
+                    <option value="HEAVY_COMPACTOR">Heavy Compactor (8T)</option>
+                    <option value="ELECTRIC_COLLECTOR">Electric Van (2T)</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-slate-300 font-semibold mb-1">Capacity (KG)</label>
+                  <input
+                    type="number"
+                    value={capacity}
+                    onChange={(e) => setCapacity(Number(e.target.value))}
+                    className="w-full px-3 py-2 rounded-xl bg-[#030712] border border-slate-700 text-white font-mono focus:outline-none focus:border-emerald-500"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-slate-300 font-semibold mb-1">Assigned Driver</label>
+                <input
+                  type="text"
+                  placeholder="e.g. driver@domain.com or Driver Name"
+                  value={driverId}
+                  onChange={(e) => setDriverId(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl bg-[#030712] border border-slate-700 text-white focus:outline-none focus:border-emerald-500"
+                />
+              </div>
+
+              <div className="flex justify-end gap-2 pt-3 border-t border-slate-800">
+                <button
+                  type="button"
+                  onClick={() => setShowAddModal(false)}
+                  className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="btn-emerald-glow px-5 py-2 rounded-xl text-white font-bold cursor-pointer"
+                >
+                  {submitting ? 'Registering...' : 'Register Vehicle'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

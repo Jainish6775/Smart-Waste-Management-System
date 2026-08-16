@@ -14,6 +14,12 @@ spring:
   mongodb:
     uri: "mongodb+srv://taja_jay:IJIYBSqMl2QhbDMJ@nirvana-cluster.tu77oeg.mongodb.net/Nirvana-cluster?appName=Nirvana-cluster"
 
+  # Jackson Configuration
+  jackson:
+    deserialization:
+      fail-on-null-for-primitives: false
+      fail-on-unknown-properties: false
+
   # File Upload Limits
   servlet:
     multipart:

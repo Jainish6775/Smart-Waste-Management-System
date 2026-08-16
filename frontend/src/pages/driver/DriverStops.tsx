@@ -11,6 +11,13 @@ export default function DriverStops() {
 
   useEffect(() => {
     fetchStops();
+
+    const handleLiveUpdate = () => {
+      fetchStops();
+    };
+
+    window.addEventListener('waste:incident_update', handleLiveUpdate);
+    return () => window.removeEventListener('waste:incident_update', handleLiveUpdate);
   }, []);
 
   const fetchStops = async () => {
@@ -76,7 +83,7 @@ export default function DriverStops() {
         <div className="w-full h-3 rounded-full bg-[#030712] overflow-hidden border border-slate-800/50">
           <div
             className="h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full animate-progress shadow-sm"
-            style={{ width: `${(stops.filter(s => s.status === 'RESOLVED').length / stops.length) * 100}%` }}
+            style={{ width: `${stops.length > 0 ? (stops.filter(s => s.status === 'RESOLVED').length / stops.length) * 100 : 0}%` }}
           ></div>
         </div>
       </div>
@@ -85,6 +92,14 @@ export default function DriverStops() {
         {loading ? (
           <div className="text-center py-8 text-slate-400 text-xs font-semibold">
             Loading assigned collection stops...
+          </div>
+        ) : stops.length === 0 ? (
+          <div className="glass-panel p-12 rounded-2xl border border-slate-800 text-center space-y-3">
+            <span className="text-4xl block">📍</span>
+            <h3 className="text-white font-bold text-base">No Assigned Collection Stops</h3>
+            <p className="text-slate-400 text-xs max-w-md mx-auto">
+              You currently have no active collection stops. When incidents in your zone are assigned to your vehicle, they will appear here in optimized order.
+            </p>
           </div>
         ) : (
           stops.map((stop, idx) => (

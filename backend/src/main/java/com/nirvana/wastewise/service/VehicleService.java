@@ -50,6 +50,31 @@ public class VehicleService {
         return vehicleRepository.save(vehicle);
     }
 
+    public Vehicle createVehicle(Vehicle vehicle) {
+        if (vehicle.getVehicleCode() == null || vehicle.getVehicleCode().isBlank()) {
+            vehicle.setVehicleCode("T" + (100 + new java.util.Random().nextInt(900)));
+        }
+        if (vehicle.getStatus() == null) {
+            vehicle.setStatus(VehicleStatus.AVAILABLE);
+        }
+        if (vehicle.getCreatedAt() == null) {
+            vehicle.setCreatedAt(Instant.now());
+        }
+        if (vehicle.getCurrentLocation() == null) {
+            vehicle.setCurrentLocation(GeoPoint.of(72.5714, 23.0225));
+        }
+        if (vehicle.getDepotLocation() == null) {
+            vehicle.setDepotLocation(GeoPoint.of(72.5600, 23.0100));
+        }
+        return vehicleRepository.save(vehicle);
+    }
+
+    public Vehicle assignDriver(String id, String driverId) {
+        Vehicle vehicle = getVehicleById(id);
+        vehicle.setDriverId(driverId);
+        return vehicleRepository.save(vehicle);
+    }
+
     public boolean canAcceptAdditionalLoad(Vehicle vehicle, int estimatedWasteKg) {
         return (vehicle.getCurrentLoad() + estimatedWasteKg) <= vehicle.getCapacity();
     }

@@ -144,6 +144,13 @@ export default function AdminDashboard() {
 
   useEffect(() => {
     fetchDashboardData();
+
+    const handleLiveUpdate = () => {
+      fetchDashboardData();
+    };
+
+    window.addEventListener('waste:incident_update', handleLiveUpdate);
+    return () => window.removeEventListener('waste:incident_update', handleLiveUpdate);
   }, []);
 
   const fetchDashboardData = async () => {

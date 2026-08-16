@@ -1,6 +1,6 @@
 import React from 'react';
 
-type BadgeType = 'priority' | 'status' | 'category' | 'verification';
+type BadgeType = 'priority' | 'status' | 'category' | 'verification' | 'severity';
 
 interface StatusBadgeProps {
   value: string | undefined | null;

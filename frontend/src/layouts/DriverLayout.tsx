@@ -1,5 +1,6 @@
 import { Outlet, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { ThemeToggle } from '../context/ThemeContext';
 
 const navItems = [
   { path: '/driver/dashboard', label: 'Dashboard', icon: '📊' },
@@ -22,7 +23,7 @@ export default function DriverLayout() {
     <div className="min-h-screen bg-[#030712] text-slate-100 flex cyber-grid-pattern selection:bg-emerald-500 selection:text-white">
       {/* Sidebar */}
       <aside className="w-64 bg-[#0b0f19]/95 backdrop-blur-xl border-r border-slate-800/80 flex flex-col fixed h-full z-20 shadow-2xl">
-        <div className="p-5 border-b border-slate-800/80 flex items-center justify-between">
+        <div className="p-4 border-b border-slate-800/80 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <div className="w-9.5 h-9.5 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-400 flex items-center justify-center text-lg shadow-lg shadow-emerald-500/25 text-white transform hover:scale-105 transition-transform">
               🚛
@@ -35,6 +36,7 @@ export default function DriverLayout() {
               </p>
             </div>
           </div>
+          <ThemeToggle className="scale-90" />
         </div>
 
         <nav className="flex-1 p-3 space-y-1.5 overflow-y-auto">

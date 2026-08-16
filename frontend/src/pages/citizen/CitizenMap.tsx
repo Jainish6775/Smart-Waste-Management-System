@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { HeaderBar } from '../../components/common/HeaderBar';
 import { StatusBadge } from '../../components/common/StatusBadge';
 import api from '../../services/api';
@@ -10,9 +10,19 @@ export default function CitizenMap() {
   const [incidents, setIncidents] = useState<Complaint[]>([]);
   const [loading, setLoading] = useState(true);
   const [upvotes, setUpvotes] = useState<Record<string, number>>({});
+  const mapContainerRef = useRef<HTMLDivElement | null>(null);
+  const mapRef = useRef<L.Map | null>(null);
+  const layerGroupRef = useRef<L.LayerGroup | null>(null);
 
   useEffect(() => {
     fetchNearbyIncidents();
+
+    const handleLiveUpdate = () => {
+      fetchNearbyIncidents();
+    };
+
+    window.addEventListener('waste:incident_update', handleLiveUpdate);
+    return () => window.removeEventListener('waste:incident_update', handleLiveUpdate);
   }, []);
 
   const fetchNearbyIncidents = async () => {
@@ -23,137 +33,63 @@ export default function CitizenMap() {
       setIncidents(list);
     } catch (err) {
       console.error('Could not fetch nearby incidents', err);
-      // Fallback demo map points
-      setIncidents([
-        {
-          id: '1',
-          incidentId: 'INC-1024',
-          userId: 'c1',
-          description: 'Market Road Bin Overflow',
-          wasteCategory: 'OVERFLOWING_BIN',
-          wasteType: 'overflowing_bin',
-          severity: 'HIGH',
-          overflowLevel: 0.88,
-          priorityScore: 92,
-          priorityLevel: 'CRITICAL',
-          location: { type: 'Point', coordinates: [72.5714, 23.0225] },
-          address: 'Market Road, Ward 1',
-          imageUrl: '/placeholder.jpg',
-          status: 'REPORTED',
-          createdAt: new Date().toISOString(),
-        },
-        {
-          id: '2',
-          incidentId: 'INC-1025',
-          userId: 'c2',
-          description: 'Station Road Dumping',
-          wasteCategory: 'ROADSIDE_DUMPING',
-          wasteType: 'roadside_dumping',
-          severity: 'HIGH',
-          overflowLevel: 0.74,
-          priorityScore: 84,
-          priorityLevel: 'HIGH',
-          location: { type: 'Point', coordinates: [72.5814, 23.0325] },
-          address: 'Station Road, Ward 3',
-          imageUrl: '/placeholder.jpg',
-          status: 'ASSIGNED',
-          createdAt: new Date().toISOString(),
-        },
-        {
-          id: '3',
-          incidentId: 'INC-7621',
-          userId: 'c3',
-          description: 'Garbage pile at KH 5 Market Gate',
-          wasteCategory: 'OVERFLOWING_BIN',
-          wasteType: 'overflowing_bin',
-          severity: 'HIGH',
-          overflowLevel: 0.88,
-          priorityScore: 61,
-          priorityLevel: 'HIGH',
-          location: { type: 'Point', coordinates: [72.639, 23.239] },
-          address: 'GPS Location (23.2390°N, 72.6390°E)',
-          imageUrl: '/placeholder.jpg',
-          status: 'REPORTED',
-          createdAt: new Date().toISOString(),
-        },
-        {
-          id: '4',
-          incidentId: 'INC-982',
-          userId: 'c4',
-          description: 'Plastic Waste Cleared',
-          wasteCategory: 'PLASTIC_WASTE',
-          wasteType: 'plastic_waste',
-          severity: 'MEDIUM',
-          overflowLevel: 0.20,
-          priorityScore: 48,
-          priorityLevel: 'MEDIUM',
-          location: { type: 'Point', coordinates: [72.5900, 23.0400] },
-          address: 'Sector 12 Avenue',
-          imageUrl: '/placeholder.jpg',
-          status: 'RESOLVED',
-          createdAt: new Date().toISOString(),
-        }
-      ]);
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    if (loading) return;
+    if (!mapContainerRef.current) return;
 
-    const mapContainer = document.getElementById('citizen-map');
-    if (!mapContainer) return;
+    if (!mapRef.current) {
+      const map = L.map(mapContainerRef.current).setView([23.0225, 72.5714], 12);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors',
+        maxZoom: 19,
+      }).addTo(map);
 
-    // Prevent duplicate map initialization
-    const existingMap = (mapContainer as any)._leaflet_id;
-    if (existingMap) return;
+      layerGroupRef.current = L.layerGroup().addTo(map);
+      mapRef.current = map;
+    }
 
-    const map = L.map('citizen-map').setView([23.0225, 72.5714], 12);
+    if (layerGroupRef.current) {
+      layerGroupRef.current.clearLayers();
 
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; OpenStreetMap contributors',
-      maxZoom: 19,
-    }).addTo(map);
+      incidents.forEach((inc) => {
+        if (inc.location && inc.location.coordinates) {
+          const [lng, lat] = inc.location.coordinates;
+          
+          let color = '#f59e0b'; // amber
+          if ((inc.priorityScore && inc.priorityScore >= 90) || inc.severity === 'CRITICAL') color = '#f43f5e'; // rose
+          if (inc.status === 'RESOLVED' || inc.status === 'CLOSED') color = '#10b981'; // emerald
 
-    incidents.forEach((inc) => {
-      if (inc.location && inc.location.coordinates) {
-        const [lng, lat] = inc.location.coordinates;
-        
-        let color = '#f59e0b'; // amber
-        if (inc.priorityScore >= 90 || inc.severity === 'CRITICAL') color = '#f43f5e'; // rose
-        if (inc.status === 'RESOLVED' || inc.status === 'CLOSED') color = '#10b981'; // emerald
+          const markerHtml = `
+            <div style="background-color: ${color}; width: 24px; height: 24px; border-radius: 50%; border: 3px solid white; box-shadow: 0 0 10px rgba(0,0,0,0.5);"></div>
+          `;
 
-        const markerHtml = `
-          <div style="background-color: ${color}; width: 24px; height: 24px; border-radius: 50%; border: 3px solid white; box-shadow: 0 0 10px rgba(0,0,0,0.5);"></div>
-        `;
+          const customIcon = L.divIcon({
+            html: markerHtml,
+            className: 'custom-leaflet-marker',
+            iconSize: [24, 24],
+            iconAnchor: [12, 12],
+          });
 
-        const customIcon = L.divIcon({
-          html: markerHtml,
-          className: 'custom-leaflet-marker',
-          iconSize: [24, 24],
-          iconAnchor: [12, 12],
-        });
+          const popupContent = `
+            <div style="font-family: sans-serif; padding: 4px; color: #1e293b;">
+              <strong style="color: #059669;">${inc.incidentId || inc.id}</strong> — ${inc.wasteCategory || 'Waste Report'}<br/>
+              <small>${inc.address || 'Reported location'}</small><br/>
+              <strong>Priority Score: ${inc.priorityScore || 50}/100</strong> (${Math.round((inc.overflowLevel || 0.8) * 100)}% overflow)<br/>
+              <span style="font-weight: bold; color: ${color};">Status: ${inc.status}</span>
+            </div>
+          `;
 
-        const popupContent = `
-          <div style="font-family: sans-serif; padding: 4px;">
-            <strong style="color: #059669;">${inc.incidentId}</strong> — ${inc.wasteCategory || 'Waste Report'}<br/>
-            <small>${inc.address || 'Reported location'}</small><br/>
-            <strong>Priority Score: ${inc.priorityScore}/100</strong> (${Math.round((inc.overflowLevel || 0.8) * 100)}% overflow)<br/>
-            <span style="font-weight: bold; color: ${color};">Status: ${inc.status}</span>
-          </div>
-        `;
-
-        L.marker([lat, lng], { icon: customIcon })
-          .addTo(map)
-          .bindPopup(popupContent);
-      }
-    });
-
-    return () => {
-      map.remove();
-    };
-  }, [loading, incidents]);
+          L.marker([lat, lng], { icon: customIcon })
+            .addTo(layerGroupRef.current!)
+            .bindPopup(popupContent);
+        }
+      });
+    }
+  }, [incidents]);
 
   const handleUpvote = (id: string) => {
     setUpvotes((prev) => ({
@@ -166,15 +102,16 @@ export default function CitizenMap() {
     <div className="space-y-6">
       <HeaderBar
         title="Nearby Waste Incidents Map"
-        subtitle="Interactive GIS map of community waste reports within 2km — confirm issues & track live truck dispatches"
+        subtitle="Interactive GIS map of community waste reports — confirm issues & track live truck dispatches"
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Interactive Leaflet Map Box */}
-        <div className="lg:col-span-2 glass-panel p-4 rounded-2xl border border-slate-800 space-y-3">
+        <div className="lg:col-span-2 glass-panel p-4 rounded-2xl border border-slate-800 space-y-3 shadow-xl">
           <div className="flex items-center justify-between px-2">
-            <span className="text-xs font-bold text-slate-300 uppercase tracking-wider">
-              🗺️ Live GIS Community Map (Leaflet / OSM)
+            <span className="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              Live GIS Community Map
             </span>
             <div className="flex items-center gap-3 text-[11px] font-bold">
               <span className="flex items-center gap-1 text-rose-400">● Critical (&gt;90)</span>
@@ -184,43 +121,57 @@ export default function CitizenMap() {
           </div>
 
           <div
-            id="citizen-map"
+            ref={mapContainerRef}
             className="w-full h-[450px] rounded-xl overflow-hidden border border-slate-800 bg-[#030712] z-10"
           ></div>
         </div>
 
         {/* Nearby Reports Feed */}
-        <div className="glass-panel p-6 rounded-2xl border border-slate-800 space-y-4">
-          <h3 className="text-sm font-bold text-white font-heading">Nearby Waste Reports</h3>
+        <div className="glass-panel p-6 rounded-2xl border border-slate-800 space-y-4 shadow-xl">
+          <h3 className="text-sm font-bold text-white font-heading flex items-center gap-2">
+            <span>📋</span> Nearby Waste Reports
+          </h3>
 
-          <div className="space-y-3 max-h-[420px] overflow-y-auto pr-1">
-            {incidents.map((inc) => (
-              <div
-                key={inc.id}
-                className="p-3.5 rounded-xl bg-[#030712]/80 border border-slate-800 space-y-2 hover:border-emerald-500/30 transition-colors"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="font-mono text-xs font-bold text-emerald-400">{inc.incidentId}</span>
-                  <StatusBadge value={inc.status} type="status" />
-                </div>
-                <div className="text-xs font-bold text-white">{inc.description}</div>
-                <div className="text-[11px] text-slate-400">📍 {inc.address}</div>
+          {loading ? (
+            <div className="text-center py-12 text-slate-400 text-xs font-semibold">
+              Loading nearby reports...
+            </div>
+          ) : incidents.length === 0 ? (
+            <div className="text-center py-12 space-y-2">
+              <span className="text-3xl block">🌿</span>
+              <p className="text-slate-400 text-xs font-bold">No active reports in this area</p>
+              <p className="text-slate-500 text-[11px]">All neighborhood waste collection points are clean.</p>
+            </div>
+          ) : (
+            <div className="space-y-3 max-h-[420px] overflow-y-auto pr-1">
+              {incidents.map((inc) => (
+                <div
+                  key={inc.id || inc.incidentId}
+                  className="p-3.5 rounded-xl bg-[#030712]/80 border border-slate-800 space-y-2 hover:border-emerald-500/30 transition-colors"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-xs font-bold text-emerald-400">{inc.incidentId || inc.id}</span>
+                    <StatusBadge value={inc.status} type="status" />
+                  </div>
+                  <div className="text-xs font-bold text-white">{inc.description}</div>
+                  <div className="text-[11px] text-slate-400">📍 {inc.address}</div>
 
-                <div className="flex items-center justify-between pt-2 border-t border-slate-800/80 text-[11px]">
-                  <span className="font-bold text-emerald-400">Priority: {inc.priorityScore}/100</span>
-                  <button
-                    onClick={() => handleUpvote(inc.id)}
-                    className="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-400 border border-emerald-500/30 text-[11px] font-bold transition-all flex items-center gap-1 cursor-pointer"
-                  >
-                    <span>👍 Upvote / Confirm</span>
-                    <span className="bg-emerald-500/30 px-1.5 py-0.5 rounded text-[10px]">
-                      {upvotes[inc.id] || 12}
-                    </span>
-                  </button>
+                  <div className="flex items-center justify-between pt-2 border-t border-slate-800/80 text-[11px]">
+                    <span className="font-bold text-emerald-400">Priority: {inc.priorityScore || 50}/100</span>
+                    <button
+                      onClick={() => handleUpvote(inc.id || inc.incidentId)}
+                      className="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-400 border border-emerald-500/30 text-[11px] font-bold transition-all flex items-center gap-1 cursor-pointer"
+                    >
+                      <span>👍 Upvote</span>
+                      <span className="bg-emerald-500/30 px-1.5 py-0.5 rounded text-[10px]">
+                        {upvotes[inc.id || inc.incidentId] || 1}
+                      </span>
+                    </button>
+                  </div>
                 </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </div>

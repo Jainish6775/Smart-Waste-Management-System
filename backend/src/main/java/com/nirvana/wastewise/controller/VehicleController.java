@@ -29,6 +29,21 @@ public class VehicleController {
         return ResponseEntity.ok(ApiResponse.ok(vehicle));
     }
 
+    @PostMapping
+    public ResponseEntity<ApiResponse<Vehicle>> createVehicle(@RequestBody Vehicle vehicle) {
+        Vehicle created = vehicleService.createVehicle(vehicle);
+        return ResponseEntity.ok(ApiResponse.ok(created, "Vehicle created successfully"));
+    }
+
+    @PatchMapping("/{id}/driver")
+    public ResponseEntity<ApiResponse<Vehicle>> assignDriver(
+            @PathVariable String id,
+            @RequestBody Map<String, String> body) {
+        String driverId = body.getOrDefault("driverId", "");
+        Vehicle updated = vehicleService.assignDriver(id, driverId);
+        return ResponseEntity.ok(ApiResponse.ok(updated, "Driver assigned to vehicle"));
+    }
+
     @PostMapping("/{id}/location")
     public ResponseEntity<ApiResponse<Vehicle>> updateLocation(
             @PathVariable String id,

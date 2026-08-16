@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import { ThemeToggle } from '../../context/ThemeContext';
 
 export const Navbar: React.FC = () => {
   const { isAuthenticated, user, logout } = useAuth();
@@ -30,7 +31,7 @@ export const Navbar: React.FC = () => {
                 NIRVANA
               </span>
               <span className="hidden sm:inline-block ml-2 text-[10px] uppercase font-bold tracking-widest text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/30">
-                Smart City Platform
+                Smart Waste Platform
               </span>
             </div>
           </Link>
@@ -42,8 +43,9 @@ export const Navbar: React.FC = () => {
             <a href="#architecture" className="hover:text-emerald-400 transition-colors">Architecture</a>
           </div>
 
-          {/* Action CTAs */}
+          {/* Action CTAs & Theme Toggle */}
           <div className="flex items-center gap-3">
+            <ThemeToggle />
             {isAuthenticated ? (
               <>
                 <Link

@@ -57,7 +57,7 @@ export default function LoginPage() {
             🌿
           </div>
           <h2 className="text-2xl font-extrabold text-white font-heading">Sign In</h2>
-          <p className="text-xs text-slate-400 mt-1">Access your NIRVANA Smart City Account</p>
+          <p className="text-xs text-slate-400 mt-1">Access your NIRVANA Smart Waste Account</p>
         </div>
 
         {error && (

@@ -4,7 +4,7 @@
 
 > *"Predict Waste. Prioritize Action. Optimize Collection."*
 
-Built for **Smart India Hackathon** — transforming reactive waste management into predictive, intelligent waste management.
+Autonomous Smart City & Municipal Infrastructure platform transforming reactive waste collection into predictive, AI-driven operations.
 
 ---
 

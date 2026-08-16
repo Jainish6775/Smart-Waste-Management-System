@@ -76,7 +76,7 @@ export const DemoControlBar: React.FC = () => {
           disabled={loading}
           className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-xs font-bold transition-all cursor-pointer"
         >
-          <span>🔄 Reset Demo</span>
+          <span>🔄 Reset & Seed Data</span>
         </button>
       </div>
 

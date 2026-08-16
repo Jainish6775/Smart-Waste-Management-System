@@ -177,36 +177,46 @@ export default function ReportDetail() {
                 <span className="text-xs font-bold text-emerald-400 uppercase tracking-wider block">
                   🚛 Fleet Collection Status
                 </span>
-                <div className="text-sm font-bold text-white">
-                  Assigned Vehicle: <span className="font-mono text-emerald-400">{report.assignedVehicleId || 'T101'}</span>
-                </div>
-                <div className="text-xs text-slate-300 font-mono">
-                  Route ID: <span className="font-mono">{report.assignedRouteId || 'R-5116'}</span>
-                </div>
-                <div className="text-[11px] text-emerald-400 font-bold">
-                  ✓ Driver dispatched — expected collection within window
-                </div>
+                {report.assignedVehicleId ? (
+                  <>
+                    <div className="text-sm font-bold text-white">
+                      Assigned Vehicle: <span className="font-mono text-emerald-400">{report.assignedVehicleId}</span>
+                    </div>
+                    <div className="text-xs text-slate-300 font-mono">
+                      Route ID: <span className="font-mono">{report.assignedRouteId || report.routeId || 'In Transit'}</span>
+                    </div>
+                    <div className="text-[11px] text-emerald-400 font-bold">
+                      ✓ Driver dispatched — collection scheduled
+                    </div>
+                  </>
+                ) : (
+                  <div className="text-xs text-slate-400 font-medium">
+                    Awaiting vehicle assignment from municipal command center.
+                  </div>
+                )}
               </div>
 
               {/* Before/After Resolution Verification Card */}
-              <div className="glass-panel p-6 rounded-2xl border border-slate-800 space-y-3 shadow-xl">
-                <span className="text-xs font-bold text-slate-300 uppercase tracking-wider block">
-                  📷 Resolution Verification Evidence
-                </span>
-                <div className="grid grid-cols-2 gap-2 text-center text-[11px]">
-                  <div className="p-2 rounded-lg bg-[#030712] border border-slate-800">
-                    <span className="text-slate-400 block mb-1 font-bold">Before</span>
-                    <span className="text-rose-400 font-mono font-extrabold">88% Overflow</span>
+              {['RESOLVED', 'VERIFIED', 'CLOSED'].includes(report.status) && (
+                <div className="glass-panel p-6 rounded-2xl border border-slate-800 space-y-3 shadow-xl animate-fade-in">
+                  <span className="text-xs font-bold text-slate-300 uppercase tracking-wider block">
+                    📷 Resolution Verification Evidence
+                  </span>
+                  <div className="grid grid-cols-2 gap-2 text-center text-[11px]">
+                    <div className="p-2 rounded-lg bg-[#030712] border border-slate-800">
+                      <span className="text-slate-400 block mb-1 font-bold">Before</span>
+                      <span className="text-rose-400 font-mono font-extrabold">{Math.round((report.overflowLevel || 0.88) * 100)}% Overflow</span>
+                    </div>
+                    <div className="p-2 rounded-lg bg-[#030712] border border-slate-800">
+                      <span className="text-slate-400 block mb-1 font-bold">After Cleaned</span>
+                      <span className="text-emerald-400 font-mono font-extrabold">5% Clear</span>
+                    </div>
                   </div>
-                  <div className="p-2 rounded-lg bg-[#030712] border border-slate-800">
-                    <span className="text-slate-400 block mb-1 font-bold">After Cleaned</span>
-                    <span className="text-emerald-400 font-mono font-extrabold">5% Clear</span>
+                  <div className="text-[11px] text-emerald-400 font-bold text-center bg-emerald-950/40 py-1.5 rounded-lg border border-emerald-500/30">
+                    ✓ Vision Verified (94% Confidence)
                   </div>
                 </div>
-                <div className="text-[11px] text-emerald-400 font-bold text-center bg-emerald-950/40 py-1.5 rounded-lg border border-emerald-500/30">
-                  ✓ Vision Verified (94% Confidence)
-                </div>
-              </div>
+              )}
             </div>
           </div>
         </div>

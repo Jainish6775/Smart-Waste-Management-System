@@ -16,6 +16,7 @@ export default function AdminMap() {
   const [showIncidents, setShowIncidents] = useState(true);
   const [showVehicles, setShowVehicles] = useState(true);
   const [showHotspots, setShowHotspots] = useState(true);
+  const [showRoutes, setShowRoutes] = useState(true);
 
   // Quick Dispatch Modal State
   const [selectedIncident, setSelectedIncident] = useState<Complaint | null>(null);
@@ -29,9 +30,17 @@ export default function AdminMap() {
   const incidentLayerRef = useRef<L.LayerGroup | null>(null);
   const vehicleLayerRef = useRef<L.LayerGroup | null>(null);
   const hotspotLayerRef = useRef<L.LayerGroup | null>(null);
+  const routeLayerRef = useRef<L.LayerGroup | null>(null);
 
   useEffect(() => {
     fetchMapData();
+
+    const handleLiveUpdate = () => {
+      fetchMapData();
+    };
+
+    window.addEventListener('waste:incident_update', handleLiveUpdate);
+    return () => window.removeEventListener('waste:incident_update', handleLiveUpdate);
   }, []);
 
   const fetchMapData = async () => {
@@ -71,6 +80,7 @@ export default function AdminMap() {
     incidentLayerRef.current = L.layerGroup().addTo(map);
     vehicleLayerRef.current = L.layerGroup().addTo(map);
     hotspotLayerRef.current = L.layerGroup().addTo(map);
+    routeLayerRef.current = L.layerGroup().addTo(map);
 
     mapRef.current = map;
 
@@ -140,13 +150,13 @@ export default function AdminMap() {
             const marker = L.marker([lat, lng], {
               icon: L.divIcon({
                 html: `
-                  <div style="background-color: #0284c7; color: white; border-radius: 8px; padding: 4px 8px; font-weight: bold; font-size: 11px; border: 2px solid white; box-shadow: 0 0 10px rgba(0,0,0,0.5); white-space: nowrap;">
+                  <div style="background: linear-gradient(135deg, #0284c7, #0369a1); color: white; border-radius: 8px; padding: 4px 8px; font-weight: bold; font-size: 11px; border: 2px solid white; box-shadow: 0 0 12px rgba(2,132,199,0.6); white-space: nowrap;">
                     🚛 ${v.vehicleCode}
                   </div>
                 `,
                 className: 'truck-marker',
-                iconSize: [75, 26],
-                iconAnchor: [37, 13],
+                iconSize: [80, 26],
+                iconAnchor: [40, 13],
               }),
             });
 
@@ -193,7 +203,52 @@ export default function AdminMap() {
         });
       }
     }
-  }, [incidents, vehicles, hotspots, showIncidents, showVehicles, showHotspots]);
+
+    // 4. Active Fleet Routes Layer
+    if (routeLayerRef.current) {
+      routeLayerRef.current.clearLayers();
+      if (showRoutes && incidents.length > 0) {
+        const depotCoords: [number, number] = [23.02, 72.56];
+        const routePoints: [number, number][] = [depotCoords];
+
+        incidents.slice(0, 5).forEach((inc) => {
+          if (inc.location?.coordinates) {
+            routePoints.push([inc.location.coordinates[1], inc.location.coordinates[0]]);
+          }
+        });
+
+        if (routePoints.length > 1) {
+          routePoints.push(depotCoords);
+
+          // Wide Glow
+          L.polyline(routePoints, {
+            color: '#10b981',
+            weight: 10,
+            opacity: 0.35,
+            lineCap: 'round',
+            lineJoin: 'round',
+          }).addTo(routeLayerRef.current);
+
+          // Solid Core
+          L.polyline(routePoints, {
+            color: '#059669',
+            weight: 4,
+            opacity: 0.95,
+            lineCap: 'round',
+            lineJoin: 'round',
+          }).addTo(routeLayerRef.current);
+
+          // Dash
+          L.polyline(routePoints, {
+            color: '#ffffff',
+            weight: 2,
+            dashArray: '6, 10',
+            opacity: 0.85,
+          }).addTo(routeLayerRef.current);
+        }
+      }
+    }
+  }, [incidents, vehicles, hotspots, showIncidents, showVehicles, showHotspots, showRoutes]);
 
   const handleFlyTo = (coords: [number, number], inc: Complaint) => {
     if (mapRef.current) {
@@ -310,6 +365,15 @@ export default function AdminMap() {
                   checked={showHotspots}
                   onChange={(e) => setShowHotspots(e.target.checked)}
                   className="accent-rose-500 w-4 h-4 cursor-pointer"
+                />
+              </label>
+              <label className="flex items-center justify-between p-2.5 rounded-xl bg-[#030712]/80 border border-slate-800 cursor-pointer hover:border-slate-700 transition-colors">
+                <span className="flex items-center gap-2">🛤️ Active Fleet Route Lines</span>
+                <input
+                  type="checkbox"
+                  checked={showRoutes}
+                  onChange={(e) => setShowRoutes(e.target.checked)}
+                  className="accent-emerald-500 w-4 h-4 cursor-pointer"
                 />
               </label>
             </div>

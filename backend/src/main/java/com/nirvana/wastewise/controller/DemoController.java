@@ -27,7 +27,7 @@ public class DemoController {
                         "routingMode", "DEMO_DISTANCE_MATRIX",
                         "phase", "Phase 2 — Full Live Database Connected"
                 ),
-                "NIRVANA is running with live MongoDB database"
+                "Smart Waste Management Platform is running with live MongoDB database"
         ));
     }
 

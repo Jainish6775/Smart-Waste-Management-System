@@ -14,9 +14,25 @@ export default function ComplaintDetail() {
   const [selectedVehicle, setSelectedVehicle] = useState('T101');
   const [statusUpdating, setStatusUpdating] = useState(false);
 
+  const [vehicles, setVehicles] = useState<any[]>([]);
+
   useEffect(() => {
     if (id) fetchComplaintDetail(id);
+    fetchVehicles();
   }, [id]);
+
+  const fetchVehicles = async () => {
+    try {
+      const res = await api.get('/vehicles');
+      const list = res.data?.data || [];
+      if (list.length > 0) {
+        setVehicles(list);
+        if (!selectedVehicle) setSelectedVehicle(list[0].vehicleCode || list[0].id);
+      }
+    } catch {
+      // Keep default
+    }
+  };
 
   const fetchComplaintDetail = async (incidentId: string) => {
     setLoading(true);
@@ -197,9 +213,19 @@ export default function ComplaintDetail() {
                   onChange={(e) => setSelectedVehicle(e.target.value)}
                   className="w-full px-3 py-2 rounded-xl bg-[#030712] border border-slate-700 text-white text-xs font-bold focus:outline-none focus:border-emerald-500"
                 >
-                  <option value="T101">🚛 Vehicle T101 (Compactor 5T)</option>
-                  <option value="T102">🚛 Vehicle T102 (Mini Tipper 3T)</option>
-                  <option value="T103">🚛 Vehicle T103 (Secondary Tipper 3T)</option>
+                  {vehicles.length > 0 ? (
+                    vehicles.map((v) => (
+                      <option key={v.id || v.vehicleCode} value={v.vehicleCode || v.id}>
+                        🚛 {v.vehicleCode} ({v.type || 'Compactor'} - {v.capacity || 5000}kg)
+                      </option>
+                    ))
+                  ) : (
+                    <>
+                      <option value="T101">🚛 Vehicle T101 (Compactor 5T)</option>
+                      <option value="T102">🚛 Vehicle T102 (Mini Tipper 3T)</option>
+                      <option value="T103">🚛 Vehicle T103 (Secondary Tipper 3T)</option>
+                    </>
+                  )}
                 </select>
 
                 <button

@@ -360,3 +360,132 @@ h1, h2, h3, h4, h5, h6 {
   animation: skeletonShimmer 1.5s ease-in-out infinite;
   border-radius: 0.5rem;
 }
+
+/* ============================================================
+   LIGHT THEME SYSTEM OVERRIDES
+   ============================================================ */
+
+html.light body {
+  background-color: #f8fafc !important;
+  color: #0f172a !important;
+}
+
+html.light .cyber-grid-pattern {
+  background-image: linear-gradient(to right, rgba(16, 185, 129, 0.08) 1px, transparent 1px),
+                    linear-gradient(to bottom, rgba(16, 185, 129, 0.08) 1px, transparent 1px);
+}
+
+html.light .glass-panel {
+  background: rgba(255, 255, 255, 0.94) !important;
+  border: 1px solid rgba(203, 213, 225, 0.8) !important;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.06), 0 0 15px -3px rgba(16, 185, 129, 0.08) !important;
+}
+
+html.light .glass-panel:hover {
+  border-color: rgba(16, 185, 129, 0.4) !important;
+  box-shadow: 0 16px 35px -5px rgba(0, 0, 0, 0.1), 0 0 20px 0px rgba(16, 185, 129, 0.15) !important;
+}
+
+html.light .glass-card {
+  background: #ffffff !important;
+  border: 1px solid rgba(226, 232, 240, 0.9) !important;
+  box-shadow: 0 8px 24px 0 rgba(0, 0, 0, 0.06) !important;
+}
+
+html.light .glass-card:hover {
+  border-color: rgba(16, 185, 129, 0.4) !important;
+  box-shadow: 0 12px 30px 0 rgba(0, 0, 0, 0.1) !important;
+}
+
+html.light aside {
+  background-color: rgba(255, 255, 255, 0.98) !important;
+  border-right-color: #e2e8f0 !important;
+  box-shadow: 4px 0 24px rgba(0, 0, 0, 0.04) !important;
+}
+
+html.light nav {
+  background-color: rgba(255, 255, 255, 0.96) !important;
+  border-bottom-color: #e2e8f0 !important;
+}
+
+html.light .bg-\[\#030712\],
+html.light .bg-\[\#0b0f19\] {
+  background-color: #ffffff !important;
+}
+
+html.light .bg-\[\#030712\]\/60,
+html.light .bg-\[\#030712\]\/80,
+html.light .bg-\[\#030712\]\/90,
+html.light .bg-\[\#030712\]\/95,
+html.light .bg-\[\#0b0f19\]\/80,
+html.light .bg-\[\#0b0f19\]\/90,
+html.light .bg-\[\#0b0f19\]\/95 {
+  background-color: rgba(248, 250, 252, 0.9) !important;
+}
+
+html.light .bg-slate-900,
+html.light .bg-slate-900\/90,
+html.light .bg-slate-900\/80 {
+  background-color: #f1f5f9 !important;
+}
+
+html.light .bg-slate-950,
+html.light .bg-slate-950\/50,
+html.light .bg-slate-950\/80 {
+  background-color: #e2e8f0 !important;
+}
+
+html.light .border-slate-800,
+html.light .border-slate-800\/80,
+html.light .border-slate-800\/60,
+html.light .border-slate-800\/50 {
+  border-color: #e2e8f0 !important;
+}
+
+html.light .border-slate-700 {
+  border-color: #cbd5e1 !important;
+}
+
+html.light .text-white {
+  color: #0f172a !important;
+}
+
+html.light .text-slate-100 {
+  color: #1e293b !important;
+}
+
+html.light .text-slate-200 {
+  color: #334155 !important;
+}
+
+html.light .text-slate-300 {
+  color: #475569 !important;
+}
+
+html.light .text-slate-400 {
+  color: #64748b !important;
+}
+
+html.light input,
+html.light select,
+html.light textarea {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
+
+html.light input::placeholder,
+html.light textarea::placeholder {
+  color: #94a3b8 !important;
+}
+
+html.light .interactive-row:hover {
+  background: rgba(16, 185, 129, 0.08) !important;
+  border-color: rgba(16, 185, 129, 0.35) !important;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.06), 0 0 10px rgba(16, 185, 129, 0.08) !important;
+}
+
+html.light ::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+

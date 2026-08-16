@@ -74,6 +74,7 @@ export interface Complaint {
   clusterId?: string;
   assignedVehicleId?: string;
   assignedRouteId?: string;
+  routeId?: string;
   status: ComplaintStatus;
   wasteType?: string;
   severity?: string;

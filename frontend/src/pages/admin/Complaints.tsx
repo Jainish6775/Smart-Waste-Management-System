@@ -21,6 +21,13 @@ export default function Complaints() {
 
   useEffect(() => {
     fetchIncidents();
+
+    const handleLiveUpdate = () => {
+      fetchIncidents();
+    };
+
+    window.addEventListener('waste:incident_update', handleLiveUpdate);
+    return () => window.removeEventListener('waste:incident_update', handleLiveUpdate);
   }, []);
 
   const fetchIncidents = async () => {
@@ -216,6 +223,33 @@ export default function Complaints() {
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full sm:w-64 px-3 py-1.5 rounded-xl bg-[#030712] border border-slate-800 text-white placeholder-slate-500 text-xs focus:outline-none focus:border-emerald-500 font-medium"
             />
+            <button
+              onClick={() => {
+                const headers = ['IncidentID', 'Category', 'Severity', 'PriorityScore', 'Status', 'Address', 'ReportedAt'];
+                const rows = incidents.map((i) => [
+                  i.incidentId || i.id,
+                  i.wasteCategory || i.wasteType || '',
+                  i.severity || '',
+                  i.priorityScore || '',
+                  i.status || '',
+                  `"${(i.address || '').replace(/"/g, '""')}"`,
+                  i.createdAt || '',
+                ]);
+                const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map((e) => e.join(','))].join('\n');
+                const encodedUri = encodeURI(csvContent);
+                const link = document.createElement('a');
+                link.setAttribute('href', encodedUri);
+                link.setAttribute('download', `municipal_waste_incidents_${new Date().toISOString().slice(0, 10)}.csv`);
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+              }}
+              className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold border border-slate-700 cursor-pointer whitespace-nowrap flex items-center gap-1.5 shrink-0"
+              title="Export filtered complaints to CSV"
+            >
+              <span>📥</span>
+              <span>Export CSV</span>
+            </button>
           </div>
         </div>
 

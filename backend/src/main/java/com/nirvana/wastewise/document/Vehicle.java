@@ -30,10 +30,11 @@ public class Vehicle {
 
     private String type;
 
-    private int capacity;
+    @Builder.Default
+    private Integer capacity = 5000;
 
     @Builder.Default
-    private int currentLoad = 0;
+    private Integer currentLoad = 0;
 
     @GeoSpatialIndexed(type = GeoSpatialIndexType.GEO_2DSPHERE)
     private GeoPoint currentLocation;
@@ -51,7 +52,7 @@ public class Vehicle {
     private Instant lastLocationUpdate;
 
     @Builder.Default
-    private boolean isSimulated = true;
+    private Boolean isSimulated = true;
 
     @Builder.Default
     private Instant createdAt = Instant.now();

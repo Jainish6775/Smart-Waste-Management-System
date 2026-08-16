@@ -19,6 +19,7 @@ public class ResolutionService {
     private final IncidentRepository incidentRepository;
     private final FileStorageService fileStorageService;
     private final AuditService auditService;
+    private final NotificationService notificationService;
 
     public ResolutionEvidence submitEvidence(
             String incidentId,
@@ -92,6 +93,18 @@ public class ResolutionService {
                 java.util.Map.of("afterScore", afterScore, "confidence", confidence)
         );
 
+        notificationService.broadcastEvent("INCIDENT_RESOLVED", incident);
+        if (incident.getReportedBy() != null) {
+            notificationService.sendNotification(
+                    incident.getReportedBy(),
+                    com.nirvana.wastewise.enums.NotificationType.REPORT_RESOLVED,
+                    "🎉 Cleanup Completed: " + incident.getIncidentId(),
+                    "Fleet Driver has cleaned the waste site and verified with photo evidence.",
+                    incident.getIncidentId(),
+                    "Incident"
+            );
+        }
+
         return saved;
     }
 
@@ -118,6 +131,8 @@ public class ResolutionService {
                 saved.getIncidentId(),
                 java.util.Map.of("approved", approved)
         );
+
+        notificationService.broadcastEvent("INCIDENT_STATUS_UPDATED", saved);
 
         return saved;
     }

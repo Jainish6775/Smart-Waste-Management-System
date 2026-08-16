@@ -25,6 +25,7 @@ public class IncidentService {
     private final AIServiceClient aiServiceClient;
     private final PriorityEngine priorityEngine;
     private final AuditService auditService;
+    private final NotificationService notificationService;
 
     public Incident createIncident(
             String userId,
@@ -115,6 +116,19 @@ public class IncidentService {
                 )
         );
 
+        // 5. Broadcast live event & notify
+        notificationService.broadcastEvent("NEW_INCIDENT", saved);
+        if (userId != null && !userId.isBlank()) {
+            notificationService.sendNotification(
+                    userId,
+                    com.nirvana.wastewise.enums.NotificationType.REPORT_SUBMITTED,
+                    "Report Received: " + saved.getIncidentId(),
+                    "Your waste report has been registered and analyzed with priority score " + saved.getPriorityScore(),
+                    saved.getIncidentId(),
+                    "Incident"
+            );
+        }
+
         return saved;
     }
 
@@ -158,6 +172,18 @@ public class IncidentService {
                 Map.of("oldStatus", oldStatus, "newStatus", newStatus)
         );
 
+        notificationService.broadcastEvent("INCIDENT_STATUS_UPDATED", updated);
+        if (updated.getReportedBy() != null) {
+            notificationService.sendNotification(
+                    updated.getReportedBy(),
+                    com.nirvana.wastewise.enums.NotificationType.REPORT_RESOLVED,
+                    "Incident Status Updated: " + updated.getIncidentId(),
+                    "Status changed from " + oldStatus + " to " + newStatus,
+                    updated.getIncidentId(),
+                    "Incident"
+            );
+        }
+
         return updated;
     }
 
@@ -178,6 +204,18 @@ public class IncidentService {
                 updated.getIncidentId(),
                 Map.of("vehicleId", vehicleId, "driverId", driverId != null ? driverId : "N/A")
         );
+
+        notificationService.broadcastEvent("INCIDENT_ASSIGNED", updated);
+        if (updated.getReportedBy() != null) {
+            notificationService.sendNotification(
+                    updated.getReportedBy(),
+                    com.nirvana.wastewise.enums.NotificationType.VEHICLE_ASSIGNED,
+                    "Vehicle Dispatched: " + updated.getIncidentId(),
+                    "Vehicle " + vehicleId + " has been assigned for collection.",
+                    updated.getIncidentId(),
+                    "Incident"
+            );
+        }
 
         return updated;
     }
