@@ -47,137 +47,11 @@ export default function AdminMap() {
       const vehList = vehRes?.data?.data || [];
       const hotList = hotRes?.data?.data || [];
 
-      setIncidents(
-        incList.length > 0
-          ? incList
-          : [
-              {
-                id: '1',
-                incidentId: 'INC-1026',
-                userId: 'c1',
-                description: 'Waste burning & roadside dumping',
-                wasteCategory: 'WASTE_BURNING',
-                wasteType: 'waste_burning',
-                severity: 'CRITICAL',
-                overflowLevel: 0.94,
-                priorityScore: 96,
-                priorityLevel: 'CRITICAL',
-                location: { type: 'Point', coordinates: [72.6014, 23.0525] },
-                address: 'Ward 7 Main Gate, Market Square',
-                imageUrl: '/placeholder.jpg',
-                status: 'REPORTED',
-                createdAt: new Date().toISOString(),
-              },
-              {
-                id: '2',
-                incidentId: 'INC-1024',
-                userId: 'c2',
-                description: 'Overflowing bin near market',
-                wasteCategory: 'OVERFLOWING_BIN',
-                wasteType: 'overflowing_bin',
-                severity: 'HIGH',
-                overflowLevel: 0.88,
-                priorityScore: 92,
-                priorityLevel: 'CRITICAL',
-                location: { type: 'Point', coordinates: [72.5714, 23.0225] },
-                address: 'Market Road, Ward 1',
-                imageUrl: '/placeholder.jpg',
-                status: 'ASSIGNED',
-                assignedVehicleId: 'T101',
-                createdAt: new Date().toISOString(),
-              },
-              {
-                id: '3',
-                incidentId: 'INC-1025',
-                userId: 'c3',
-                description: 'Roadside dumping near station',
-                wasteCategory: 'ROADSIDE_DUMPING',
-                wasteType: 'roadside_dumping',
-                severity: 'HIGH',
-                overflowLevel: 0.74,
-                priorityScore: 84,
-                priorityLevel: 'HIGH',
-                location: { type: 'Point', coordinates: [72.5814, 23.0325] },
-                address: 'Station Road, Ward 3',
-                imageUrl: '/placeholder.jpg',
-                status: 'ASSIGNED',
-                assignedVehicleId: 'T102',
-                createdAt: new Date().toISOString(),
-              },
-            ]
-      );
+      setIncidents(incList);
 
-      setVehicles(
-        vehList.length > 0
-          ? vehList
-          : [
-              {
-                id: 'veh_1',
-                vehicleCode: 'T101',
-                registrationNumber: 'GJ-01-WW-1001',
-                type: 'Compactor Truck (5T)',
-                capacity: 5000,
-                currentLoad: 2400,
-                currentLocation: { type: 'Point', coordinates: [72.57, 23.02] },
-                depotLocation: { type: 'Point', coordinates: [72.56, 23.01] },
-                status: 'EN_ROUTE',
-                driverId: 'driver@nirvana.demo',
-                activeRouteId: 'R-1001',
-                lastLocationUpdate: new Date().toISOString(),
-                isSimulated: true,
-              },
-              {
-                id: 'veh_2',
-                vehicleCode: 'T102',
-                registrationNumber: 'GJ-01-WW-1002',
-                type: 'Mini Tipper (3T)',
-                capacity: 3000,
-                currentLoad: 1100,
-                currentLocation: { type: 'Point', coordinates: [72.59, 23.04] },
-                depotLocation: { type: 'Point', coordinates: [72.56, 23.01] },
-                status: 'COLLECTING',
-                driverId: 'driver2@nirvana.demo',
-                activeRouteId: 'R-1002',
-                lastLocationUpdate: new Date().toISOString(),
-                isSimulated: true,
-              },
-            ]
-      );
+      setVehicles(vehList);
 
-      setHotspots(
-        hotList.length > 0
-          ? hotList
-          : [
-              {
-                id: 'hot_1',
-                zoneId: 'Ward 7',
-                location: { type: 'Point', coordinates: [72.6014, 23.0525] },
-                riskScore: 94,
-                probability: 0.94,
-                forecastWindow: 'Next 12 Hours',
-                model: 'XGBoost-Hotspot-V2',
-                modelVersion: '2.1',
-                features: {},
-                isDemo: true,
-                predictionTime: new Date().toISOString(),
-                expiresAt: new Date(Date.now() + 43200000).toISOString(),
-              },
-              {
-                id: 'hot_2',
-                zoneId: 'Ward 1',
-                location: { type: 'Point', coordinates: [72.5714, 23.0225] },
-                riskScore: 88,
-                probability: 0.88,
-                forecastWindow: 'Next 12 Hours',
-                model: 'XGBoost-Hotspot-V2',
-                modelVersion: '2.1',
-                features: {},
-                isDemo: true,
-                predictionTime: new Date().toISOString(),
-                expiresAt: new Date(Date.now() + 43200000).toISOString(),
-              },
-            ]
-      );
+      setHotspots(hotList);
     } finally {
       setLoading(false);
     }
@@ -338,8 +212,6 @@ export default function AdminMap() {
     try {
       await api.post(`/incidents/${selectedIncident.id || selectedIncident.incidentId}/assign`, {
         vehicleId: selectedVehicleId,
-        driverId: selectedVehicleId === 'T101' ? 'driver@nirvana.demo' : 'driver2@nirvana.demo',
-        routeId: selectedVehicleId === 'T101' ? 'R-1001' : 'R-1002',
       });
 
       setDispatchSuccess(`Vehicle ${selectedVehicleId} successfully assigned to ${selectedIncident.incidentId}!`);
@@ -358,15 +230,7 @@ export default function AdminMap() {
         setDispatchSuccess(null);
       }, 2000);
     } catch {
-      // Fallback demo success
-      setDispatchSuccess(`Vehicle ${selectedVehicleId} assigned (Demo Mode)!`);
-      setIncidents((prev) =>
-        prev.map((item) =>
-          (item.id === selectedIncident.id || item.incidentId === selectedIncident.incidentId)
-            ? { ...item, status: 'ASSIGNED', assignedVehicleId: selectedVehicleId }
-            : item
-        )
-      );
+      setDispatchSuccess(`Failed to assign vehicle. Please try again.`);
       setTimeout(() => {
         setSelectedIncident(null);
         setDispatchSuccess(null);

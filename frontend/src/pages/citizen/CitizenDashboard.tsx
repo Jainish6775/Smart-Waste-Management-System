@@ -27,43 +27,6 @@ export default function CitizenDashboard() {
       setReports(list);
     } catch (err) {
       console.error('Could not fetch citizen reports', err);
-      // Fallback initial demo records
-      setReports([
-        {
-          id: '6a7d52632402e8ae60f725e4',
-          incidentId: 'INC-1024',
-          userId: 'citizen@nirvana.demo',
-          description: 'Market Road Bin Overflow',
-          wasteCategory: 'OVERFLOWING_BIN',
-          wasteType: 'overflowing_bin',
-          severity: 'CRITICAL',
-          overflowLevel: 0.94,
-          priorityScore: 92,
-          priorityLevel: 'CRITICAL',
-          location: { type: 'Point', coordinates: [72.5714, 23.0225] },
-          address: 'Market Road, Ward 1',
-          imageUrl: '/placeholder.jpg',
-          status: 'ASSIGNED',
-          createdAt: new Date().toISOString(),
-        },
-        {
-          id: '6a7d52632402e8ae60f725e5',
-          incidentId: 'INC-982',
-          userId: 'citizen@nirvana.demo',
-          description: 'Plastic waste pile near park entrance',
-          wasteCategory: 'PLASTIC_WASTE',
-          wasteType: 'plastic_waste',
-          severity: 'MEDIUM',
-          overflowLevel: 0.55,
-          priorityScore: 48,
-          priorityLevel: 'MEDIUM',
-          location: { type: 'Point', coordinates: [72.58, 23.03] },
-          address: 'Sector 12 Avenue',
-          imageUrl: '/placeholder.jpg',
-          status: 'RESOLVED',
-          createdAt: new Date(Date.now() - 86400000).toISOString(),
-        },
-      ]);
     } finally {
       setLoading(false);
     }

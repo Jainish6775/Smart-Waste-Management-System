@@ -22,44 +22,6 @@ export default function Hotspots() {
       setHotspots(list);
     } catch (err) {
       console.error('Could not fetch hotspots', err);
-      setHotspots([
-        {
-          clusterId: 'HOTSPOT-W7',
-          zoneId: 'Ward 7 (Market Square)',
-          predictedRisk: 0.94,
-          riskScore: 94,
-          predictedRiskLevel: 'HIGH_RISK',
-          forecastWindow: 'Next 12 Hours',
-          incidentCount: 18,
-          dominantCategory: 'WASTE_BURNING',
-          location: { coordinates: [72.6014, 23.0525] },
-          recommendedAction: 'Dispatch Vehicle T101 immediately before peak evening hours',
-        },
-        {
-          clusterId: 'HOTSPOT-W1',
-          zoneId: 'Ward 1 (Market Road)',
-          predictedRisk: 0.88,
-          riskScore: 88,
-          predictedRiskLevel: 'HIGH_RISK',
-          forecastWindow: 'Next 12 Hours',
-          incidentCount: 14,
-          dominantCategory: 'OVERFLOWING_BIN',
-          location: { coordinates: [72.5714, 23.0225] },
-          recommendedAction: 'Schedule extra bin emptying round at 14:00 hrs',
-        },
-        {
-          clusterId: 'HOTSPOT-W3',
-          zoneId: 'Ward 3 (Station Road)',
-          predictedRisk: 0.65,
-          riskScore: 65,
-          predictedRiskLevel: 'MEDIUM_RISK',
-          forecastWindow: 'Next 24 Hours',
-          incidentCount: 8,
-          dominantCategory: 'ROADSIDE_DUMPING',
-          location: { coordinates: [72.5814, 23.0325] },
-          recommendedAction: 'Monitor citizen reports & deploy patrolling vehicle T102',
-        },
-      ]);
     } finally {
       setLoading(false);
     }
@@ -75,7 +37,7 @@ export default function Hotspots() {
       }
       setRefreshAlert('⚡ XGBoost ML Predictive Hotspots refreshed with latest 2dsphere cluster data!');
     } catch {
-      setRefreshAlert('⚡ XGBoost Hotspot model recalculated (Demo mode)!');
+      setRefreshAlert('Could not recalculate hotspots. Please try again.');
     } finally {
       setRefreshing(false);
       setTimeout(() => setRefreshAlert(null), 3500);

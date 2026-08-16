@@ -31,79 +31,6 @@ export default function Complaints() {
       setIncidents(list);
     } catch (err) {
       console.error('Could not fetch incidents', err);
-      // Fallback demo list
-      setIncidents([
-        {
-          id: '1',
-          incidentId: 'INC-1026',
-          userId: 'citizen@nirvana.demo',
-          description: 'Severe roadside dumping & waste burning near Ward 7 Main Gate',
-          wasteCategory: 'WASTE_BURNING',
-          wasteType: 'waste_burning',
-          severity: 'CRITICAL',
-          overflowLevel: 0.94,
-          priorityScore: 96,
-          priorityLevel: 'CRITICAL',
-          location: { type: 'Point', coordinates: [72.6014, 23.0525] },
-          address: 'Ward 7 Main Gate, Market Square',
-          imageUrl: '/placeholder.jpg',
-          status: 'REPORTED',
-          createdAt: new Date().toISOString(),
-        },
-        {
-          id: '2',
-          incidentId: 'INC-1024',
-          userId: 'citizen@nirvana.demo',
-          description: 'Overflowing garbage bin spill near main market entrance',
-          wasteCategory: 'OVERFLOWING_BIN',
-          wasteType: 'overflowing_bin',
-          severity: 'HIGH',
-          overflowLevel: 0.88,
-          priorityScore: 92,
-          priorityLevel: 'CRITICAL',
-          location: { type: 'Point', coordinates: [72.5714, 23.0225] },
-          address: 'Market Road, Ward 1',
-          imageUrl: '/placeholder.jpg',
-          status: 'ASSIGNED',
-          assignedVehicleId: 'T101',
-          createdAt: new Date(Date.now() - 3600000).toISOString(),
-        },
-        {
-          id: '3',
-          incidentId: 'INC-1025',
-          userId: 'citizen@nirvana.demo',
-          description: 'Roadside dumping pile near station exit',
-          wasteCategory: 'ROADSIDE_DUMPING',
-          wasteType: 'roadside_dumping',
-          severity: 'HIGH',
-          overflowLevel: 0.74,
-          priorityScore: 84,
-          priorityLevel: 'HIGH',
-          location: { type: 'Point', coordinates: [72.5814, 23.0325] },
-          address: 'Station Road, Ward 3',
-          imageUrl: '/placeholder.jpg',
-          status: 'ASSIGNED',
-          assignedVehicleId: 'T102',
-          createdAt: new Date(Date.now() - 7200000).toISOString(),
-        },
-        {
-          id: '4',
-          incidentId: 'INC-982',
-          userId: 'citizen@nirvana.demo',
-          description: 'Plastic waste pile near park entrance',
-          wasteCategory: 'PLASTIC_WASTE',
-          wasteType: 'plastic_waste',
-          severity: 'MEDIUM',
-          overflowLevel: 0.55,
-          priorityScore: 48,
-          priorityLevel: 'MEDIUM',
-          location: { type: 'Point', coordinates: [72.59, 23.04] },
-          address: 'Sector 12 Avenue',
-          imageUrl: '/placeholder.jpg',
-          status: 'RESOLVED',
-          createdAt: new Date(Date.now() - 86400000).toISOString(),
-        },
-      ]);
     } finally {
       setLoading(false);
     }
@@ -118,10 +45,7 @@ export default function Complaints() {
       );
       setTimeout(() => setActionAlert(null), 3000);
     } catch {
-      setActionAlert(`Status updated to ${newStatus} (Demo mode)`);
-      setIncidents((prev) =>
-        prev.map((i) => (i.id === id || i.incidentId === id ? { ...i, status: newStatus as any } : i))
-      );
+      setActionAlert(`Failed to update status. Please try again.`);
       setTimeout(() => setActionAlert(null), 3000);
     }
   };
@@ -134,8 +58,6 @@ export default function Complaints() {
     try {
       await api.post(`/incidents/${selectedIncident.id || selectedIncident.incidentId}/assign`, {
         vehicleId: selectedVehicleId,
-        driverId: selectedVehicleId === 'T101' ? 'driver@nirvana.demo' : 'driver2@nirvana.demo',
-        routeId: selectedVehicleId === 'T101' ? 'R-1001' : 'R-1002',
       });
       setActionAlert(`Vehicle ${selectedVehicleId} assigned to ${selectedIncident.incidentId || selectedIncident.id}`);
       setIncidents((prev) =>
@@ -148,15 +70,7 @@ export default function Complaints() {
       setSelectedIncident(null);
       setTimeout(() => setActionAlert(null), 3000);
     } catch {
-      setActionAlert(`Vehicle ${selectedVehicleId} assigned (Demo mode)`);
-      setIncidents((prev) =>
-        prev.map((i) =>
-          i.id === selectedIncident.id || i.incidentId === selectedIncident.incidentId
-            ? { ...i, status: 'ASSIGNED', assignedVehicleId: selectedVehicleId }
-            : i
-        )
-      );
-      setSelectedIncident(null);
+      setActionAlert(`Failed to assign vehicle. Please try again.`);
       setTimeout(() => setActionAlert(null), 3000);
     } finally {
       setDispatchLoading(false);
@@ -366,9 +280,9 @@ export default function Complaints() {
                 </label>
                 <div className="space-y-2">
                   {[
-                    { id: 'T101', name: 'Compactor Truck (5T)', load: '48% Load', driver: 'driver@nirvana.demo' },
-                    { id: 'T102', name: 'Mini Tipper (3T)', load: '36% Load', driver: 'driver2@nirvana.demo' },
-                    { id: 'T103', name: 'Secondary Tipper (3T)', load: '0% Load', driver: 'driver3@nirvana.demo' },
+                    { id: 'T101', name: 'Compactor Truck (5T)', load: '48% Load', driver: 'Fleet Driver 1' },
+                    { id: 'T102', name: 'Mini Tipper (3T)', load: '36% Load', driver: 'Fleet Driver 2' },
+                    { id: 'T103', name: 'Secondary Tipper (3T)', load: '0% Load', driver: 'Fleet Driver 3' },
                   ].map((v) => (
                     <button
                       type="button"

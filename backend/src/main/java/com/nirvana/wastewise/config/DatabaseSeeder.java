@@ -61,7 +61,7 @@ public class DatabaseSeeder implements CommandLineRunner {
         String hash = passwordEncoder.encode("password123");
 
         User citizen = User.builder()
-                .name("SIH Citizen User")
+                .name("Citizen User")
                 .email("citizen@nirvana.demo")
                 .passwordHash(hash)
                 .role(UserRole.CITIZEN)

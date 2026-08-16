@@ -37,16 +37,7 @@ export default function IncidentDetail() {
         }
       }
     } catch {
-      setIncident({
-        id: incidentId,
-        incidentId: incidentId,
-        description: 'Severe roadside dumping & waste burning near Ward 7 Main Gate',
-        address: 'Ward 7 Main Gate, Market Square',
-        wasteCategory: 'WASTE_BURNING',
-        priorityScore: 96,
-        priorityLevel: 'CRITICAL',
-        status: 'EN_ROUTE',
-      });
+      // API unavailable — no incident to display
     }
   };
 
@@ -96,20 +87,7 @@ export default function IncidentDetail() {
       // Update incident status to COLLECTED or RESOLVED
       api.patch(`/incidents/${id}/status`, { status: 'RESOLVED' }).catch(() => null);
     } catch {
-      // Demo verification fallback
-      setVerificationResult({
-        incidentId: id || 'INC-1026',
-        driverId: 'driver_t101',
-        beforeWasteLevel: 0.94,
-        afterWasteLevel: 0.03,
-        verification: {
-          status: 'AUTOMATED_VERIFIED',
-          confidence: 0.96,
-          method: 'COMPUTER_VISION_OVERFLOW_DIFF',
-          demo: true,
-        },
-        collectionCompletedAt: new Date().toISOString(),
-      });
+      setError('Failed to submit resolution. Please try again.');
     } finally {
       setLoading(false);
     }

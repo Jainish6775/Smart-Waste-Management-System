@@ -30,7 +30,7 @@ export const Navbar: React.FC = () => {
                 NIRVANA
               </span>
               <span className="hidden sm:inline-block ml-2 text-[10px] uppercase font-bold tracking-widest text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/30">
-                SIH Edition
+                Smart City Platform
               </span>
             </div>
           </Link>

@@ -7,7 +7,7 @@ interface AuthContextType {
   token: string | null;
   login: (token: string, user: User) => void;
   loginWithCredentials: (email: string, password: string) => Promise<User>;
-  loginDemo: (role: UserRole, email?: string, name?: string) => User;
+
   registerUser: (data: RegisterRequest) => Promise<User>;
   logout: () => void;
   isAuthenticated: boolean;
@@ -43,25 +43,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     localStorage.setItem('nirvana_user', JSON.stringify(newUser));
   };
 
-  const loginDemo = (role: UserRole, email?: string, name?: string): User => {
-    const roleUsers: Record<UserRole, { name: string; email: string }> = {
-      CITIZEN: { name: name || 'Demo Citizen', email: email || 'citizen@nirvana.demo' },
-      ADMIN: { name: name || 'Demo Admin', email: email || 'admin@nirvana.demo' },
-      DRIVER: { name: name || 'Demo Driver', email: email || 'driver@nirvana.demo' },
-    };
-
-    const demoUser: User = {
-      id: `usr_${role.toLowerCase()}`,
-      name: roleUsers[role].name,
-      email: roleUsers[role].email,
-      role: role,
-      status: 'ACTIVE',
-      createdAt: new Date().toISOString(),
-    };
-
-    login(`jwt_token_demo_${role.toLowerCase()}`, demoUser);
-    return demoUser;
-  };
 
   const loginWithCredentials = async (email: string, password: string): Promise<User> => {
     const response = await api.post('/auth/login', { email, password });
@@ -121,7 +102,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         token,
         login,
         loginWithCredentials,
-        loginDemo,
+
         registerUser,
         logout,
         isAuthenticated: !!token,

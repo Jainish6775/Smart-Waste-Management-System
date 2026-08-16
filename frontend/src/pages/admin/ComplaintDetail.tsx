@@ -33,31 +33,6 @@ export default function ComplaintDetail() {
       }
     } catch (err) {
       console.error('Could not fetch incident detail', err);
-      // Fallback demo incident
-      setComplaint({
-        id: '6a7d52632402e8ae60f725e4',
-        incidentId: incidentId || 'INC-1026',
-        userId: 'citizen@nirvana.demo',
-        description: 'Severe waste burning & roadside dumping near Ward 7 Main Gate',
-        wasteCategory: 'WASTE_BURNING',
-        wasteType: 'waste_burning',
-        severity: 'CRITICAL',
-        overflowLevel: 0.94,
-        priorityScore: 96,
-        priorityLevel: 'CRITICAL',
-        priorityReasons: [
-          'Critical AI-detected waste severity (waste_burning)',
-          'Extremely high waste overflow level (94%)',
-          'Located near high-density market gate',
-          'Cluster of 18 duplicate citizen reports'
-        ],
-        duplicateClusterId: 'CLS-482',
-        location: { type: 'Point', coordinates: [72.6014, 23.0525] },
-        address: 'Ward 7 Main Gate, Market Square',
-        imageUrl: '/placeholder.jpg',
-        status: 'REPORTED',
-        createdAt: new Date().toISOString(),
-      });
     } finally {
       setLoading(false);
     }
@@ -68,14 +43,11 @@ export default function ComplaintDetail() {
     try {
       await api.post(`/incidents/${id}/assign`, {
         vehicleId: selectedVehicle,
-        driverId: selectedVehicle === 'T101' ? 'driver@nirvana.demo' : 'driver2@nirvana.demo',
-        routeId: selectedVehicle === 'T101' ? 'R-1001' : 'R-1002',
       });
       setActionMessage(`🚛 Vehicle ${selectedVehicle} assigned & dispatched to ${complaint?.incidentId || id}!`);
       if (complaint) setComplaint({ ...complaint, status: 'ASSIGNED', assignedVehicleId: selectedVehicle });
     } catch {
-      setActionMessage(`🚛 Vehicle ${selectedVehicle} assigned & dispatched (Demo mode)!`);
-      if (complaint) setComplaint({ ...complaint, status: 'ASSIGNED', assignedVehicleId: selectedVehicle });
+      setActionMessage(`Failed to dispatch vehicle. Please try again.`);
     }
   };
 
@@ -86,8 +58,7 @@ export default function ComplaintDetail() {
       setActionMessage(`Status updated to ${newStatus}`);
       if (complaint) setComplaint({ ...complaint, status: newStatus as any });
     } catch {
-      setActionMessage(`Status updated to ${newStatus} (Demo mode)`);
-      if (complaint) setComplaint({ ...complaint, status: newStatus as any });
+      setActionMessage(`Failed to update status. Please try again.`);
     } finally {
       setStatusUpdating(false);
     }
@@ -226,9 +197,9 @@ export default function ComplaintDetail() {
                   onChange={(e) => setSelectedVehicle(e.target.value)}
                   className="w-full px-3 py-2 rounded-xl bg-[#030712] border border-slate-700 text-white text-xs font-bold focus:outline-none focus:border-emerald-500"
                 >
-                  <option value="T101">🚛 Vehicle T101 (Compactor 5T - driver@nirvana.demo)</option>
-                  <option value="T102">🚛 Vehicle T102 (Mini Tipper 3T - driver2@nirvana.demo)</option>
-                  <option value="T103">🚛 Vehicle T103 (Secondary Tipper 3T - driver3@nirvana.demo)</option>
+                  <option value="T101">🚛 Vehicle T101 (Compactor 5T)</option>
+                  <option value="T102">🚛 Vehicle T102 (Mini Tipper 3T)</option>
+                  <option value="T103">🚛 Vehicle T103 (Secondary Tipper 3T)</option>
                 </select>
 
                 <button

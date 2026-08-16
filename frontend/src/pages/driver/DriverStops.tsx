@@ -24,48 +24,9 @@ export default function DriverStops() {
       }
       if (res.data?.data?.stops?.length > 0) {
         setStops(res.data.data.stops);
-      } else {
-        throw new Error('No stops');
       }
     } catch {
-      setStops([
-        {
-          sequence: 1,
-          id: 'INC-1026',
-          incidentId: 'INC-1026',
-          wasteCategory: 'WASTE_BURNING',
-          description: 'Severe roadside dumping & waste burning near Ward 7 Main Gate',
-          address: 'Ward 7 Main Gate, Market Square',
-          priorityScore: 96,
-          priorityLevel: 'CRITICAL',
-          status: 'EN_ROUTE',
-          eta: '10:45 AM (5 mins)',
-        },
-        {
-          sequence: 2,
-          id: 'INC-1024',
-          incidentId: 'INC-1024',
-          wasteCategory: 'OVERFLOWING_BIN',
-          description: 'Overflowing bin spill near main market entrance',
-          address: 'Market Road, Ward 1',
-          priorityScore: 92,
-          priorityLevel: 'CRITICAL',
-          status: 'PENDING',
-          eta: '11:05 AM (18 mins)',
-        },
-        {
-          sequence: 3,
-          id: 'INC-1025',
-          incidentId: 'INC-1025',
-          wasteCategory: 'ROADSIDE_DUMPING',
-          description: 'Roadside dumping pile near station exit',
-          address: 'Station Road, Ward 3',
-          priorityScore: 84,
-          priorityLevel: 'HIGH',
-          status: 'PENDING',
-          eta: '11:30 AM (40 mins)',
-        },
-      ]);
+      // API unavailable — no stops to display
     } finally {
       setLoading(false);
     }
@@ -80,10 +41,7 @@ export default function DriverStops() {
       );
       setTimeout(() => setStatusMessage(null), 3000);
     } catch {
-      setStatusMessage(`Status for ${incidentId} updated to ${newStatus} (Demo mode)`);
-      setStops((prev) =>
-        prev.map((s) => (s.id === incidentId || s.incidentId === incidentId ? { ...s, status: newStatus } : s))
-      );
+      setStatusMessage(`Failed to update status. Please try again.`);
       setTimeout(() => setStatusMessage(null), 3000);
     }
   };

@@ -26,32 +26,6 @@ export default function ReportDetail() {
       setReport(res.data?.data || null);
     } catch (err) {
       console.error('Could not fetch incident detail', err);
-      // Fallback demo report detail
-      setReport({
-        id: '6a7d52632402e8ae60f725e4',
-        incidentId: incidentId || 'INC-7621',
-        userId: 'citizen@nirvana.demo',
-        description: 'Overflowing garbage bin near Market Road gate with severe spill',
-        wasteCategory: 'OVERFLOWING_BIN',
-        wasteType: 'overflowing_bin',
-        severity: 'HIGH',
-        overflowLevel: 0.88,
-        priorityScore: 61,
-        priorityLevel: 'HIGH',
-        priorityReasons: [
-          'High AI-detected waste severity (overflowing_bin)',
-          'Severe waste overflow level detected (88%)',
-          'Located in high-risk predicted waste hotspot zone'
-        ],
-        location: { type: 'Point', coordinates: [72.639, 23.239] },
-        address: 'GPS Location (23.2390°N, 72.6390°E), Ward 1',
-        imageUrl: '/placeholder.jpg',
-        status: 'VERIFIED',
-        assignedVehicleId: 'T101',
-        assignedRouteId: 'R-5116',
-        createdAt: new Date(Date.now() - 7200000).toISOString(),
-        resolvedAt: new Date(Date.now() - 1800000).toISOString(),
-      });
     } finally {
       setLoading(false);
     }

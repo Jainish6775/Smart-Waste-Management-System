@@ -36,50 +36,6 @@ export default function DriverRoute() {
       }
     } catch (err) {
       console.error('Could not fetch active route', err);
-      // Fallback demo route
-      setRoute({
-        id: 'route_1001',
-        routeCode: 'R-1001',
-        vehicleCode: 'T101',
-        driverId: 'driver_t101',
-        totalDistanceKm: 6.8,
-        estimatedDurationMinutes: 28,
-        optimizationMethod: 'OR_TOOLS_VRP',
-        currentLoadKg: 2400,
-        capacityKg: 5000,
-        stops: [
-          {
-            sequence: 1,
-            incidentId: 'INC-1026',
-            description: 'Severe roadside dumping & waste burning near Ward 7 Main Gate',
-            address: 'Ward 7 Main Gate, Market Square',
-            priorityScore: 96,
-            priorityLevel: 'CRITICAL',
-            status: 'EN_ROUTE',
-            location: { type: 'Point', coordinates: [72.6014, 23.0525] },
-          },
-          {
-            sequence: 2,
-            incidentId: 'INC-1024',
-            description: 'Overflowing bin spill near market',
-            address: 'Market Road, Ward 1',
-            priorityScore: 92,
-            priorityLevel: 'CRITICAL',
-            status: 'PENDING',
-            location: { type: 'Point', coordinates: [72.5714, 23.0225] },
-          },
-          {
-            sequence: 3,
-            incidentId: 'INC-1025',
-            description: 'Roadside dumping near station',
-            address: 'Station Road, Ward 3',
-            priorityScore: 84,
-            priorityLevel: 'HIGH',
-            status: 'PENDING',
-            location: { type: 'Point', coordinates: [72.5814, 23.0325] },
-          },
-        ],
-      });
     } finally {
       setLoading(false);
     }
@@ -205,7 +161,7 @@ export default function DriverRoute() {
       });
       setGpsAlert(`📍 Vehicle T101 advanced to ${stopName}!`);
     } catch {
-      setGpsAlert(`📍 Vehicle T101 advanced to ${stopName} (Demo mode)!`);
+      setGpsAlert(`Failed to update GPS position.`);
     } finally {
       setSimulatingGPS(false);
       setTimeout(() => setGpsAlert(null), 3500);

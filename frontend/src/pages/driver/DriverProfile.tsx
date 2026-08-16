@@ -49,7 +49,7 @@ export default function DriverProfile() {
                   DRIVER • GOLD TIER
                 </span>
               </div>
-              <p className="text-xs text-slate-400 font-mono mt-0.5">{user?.email || 'driver@nirvana.demo'}</p>
+              <p className="text-xs text-slate-400 font-mono mt-0.5">{user?.email || 'No email provided'}</p>
               <div className="text-xs text-emerald-400 font-bold mt-1">🚛 Assigned Vehicle: T101 (GJ-01-WW-1001)</div>
             </div>
           </div>

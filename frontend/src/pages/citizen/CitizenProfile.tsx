@@ -52,10 +52,10 @@ export default function CitizenProfile() {
                 <h2 className="text-2xl font-extrabold text-white font-heading">{user?.name || 'Citizen User'}</h2>
                 <StatusBadge value={user?.role || 'CITIZEN'} type="category" />
               </div>
-              <p className="text-slate-400 text-xs mt-1 font-mono">{user?.email || 'citizen@nirvana.demo'}</p>
+              <p className="text-slate-400 text-xs mt-1 font-mono">{user?.email || 'No email provided'}</p>
               <div className="mt-2.5 flex flex-wrap items-center justify-center sm:justify-start gap-2 text-[11px] text-slate-400">
                 <span className="bg-slate-900/90 px-2.5 py-1 rounded-lg border border-slate-800">
-                  ID: <span className="font-mono text-emerald-400 font-bold">{user?.id || 'usr_citizen'}</span>
+                  ID: <span className="font-mono text-emerald-400 font-bold">{user?.id || '—'}</span>
                 </span>
                 <span className="bg-slate-900/90 px-2.5 py-1 rounded-lg border border-slate-800">
                   Status: <span className="text-emerald-400 font-bold">Active Citizen</span>

@@ -6,21 +6,7 @@ import api from '../../services/api';
 export default function Routes() {
   const [loading, setLoading] = useState(false);
   const [selectedVehicle, setSelectedVehicle] = useState('T101');
-  const [optimizedRoute, setOptimizedRoute] = useState<any>({
-    id: 'route_1001',
-    routeCode: 'R-1001',
-    vehicleCode: 'T101',
-    totalDistanceKm: 6.8,
-    estimatedDurationMinutes: 28,
-    optimizationMethod: 'OR_TOOLS_VRP',
-    currentLoadKg: 2400,
-    capacityKg: 5000,
-    stops: [
-      { sequence: 1, incidentId: 'INC-1026', address: 'Ward 7 Main Gate, Market Square', priorityScore: 96, priorityLevel: 'CRITICAL', status: 'REPORTED', wasteCategory: 'WASTE_BURNING' },
-      { sequence: 2, incidentId: 'INC-1024', address: 'Market Road, Ward 1', priorityScore: 92, priorityLevel: 'CRITICAL', status: 'ASSIGNED', wasteCategory: 'OVERFLOWING_BIN' },
-      { sequence: 3, incidentId: 'INC-1025', address: 'Station Road, Ward 3', priorityScore: 84, priorityLevel: 'HIGH', status: 'ASSIGNED', wasteCategory: 'ROADSIDE_DUMPING' },
-    ],
-  });
+  const [optimizedRoute, setOptimizedRoute] = useState<any>(null);
   const [message, setMessage] = useState<string | null>(null);
 
   useEffect(() => {
@@ -48,7 +34,7 @@ export default function Routes() {
       }
       setMessage(`⚡ Route ${optimizedRoute.routeCode} successfully solved & optimized with Google OR-Tools VRP Solver!`);
     } catch {
-      setMessage(`⚡ Route for ${selectedVehicle} optimized using Google OR-Tools VRP (Demo mode)!`);
+      setMessage(`Failed to optimize route. Please try again.`);
     } finally {
       setLoading(false);
       setTimeout(() => setMessage(null), 4000);
@@ -67,7 +53,7 @@ export default function Routes() {
       }
       setMessage('🚨 Dynamic Re-routing complete: Critical Incident INC-1026 inserted as High-Priority Stop #1!');
     } catch {
-      setMessage('🚨 Dynamic Re-routing demo: Stop sequence recalculated with Critical Incident #1!');
+      setMessage('Failed to re-optimize route. Please try again.');
     } finally {
       setLoading(false);
       setTimeout(() => setMessage(null), 4000);

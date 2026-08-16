@@ -49,7 +49,7 @@ export const DemoControlBar: React.FC = () => {
       <div className="flex items-center gap-2">
         <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
         <span className="text-xs font-extrabold text-emerald-400 font-heading uppercase tracking-wider">
-          SIH 2026 Judge Demo Controls
+          Live Simulation & Telemetry Controls
         </span>
         <span className="demo-badge text-[10px]">LIVE CONNECTED</span>
       </div>

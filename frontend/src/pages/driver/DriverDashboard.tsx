@@ -22,52 +22,7 @@ export default function DriverDashboard() {
         setRoute(res.data.data);
       }
     } catch {
-      // Fallback demo active route
-      setRoute({
-        id: 'route_1001',
-        routeCode: 'R-1001',
-        vehicleCode: 'T101',
-        driverId: 'driver_t101',
-        totalDistanceKm: 6.8,
-        estimatedDurationMinutes: 28,
-        currentLoadKg: 2400,
-        capacityKg: 5000,
-        stops: [
-          {
-            sequence: 1,
-            incidentId: 'INC-1026',
-            description: 'Severe roadside dumping & waste burning near Ward 7 Main Gate',
-            address: 'Ward 7 Main Gate, Market Square',
-            priorityScore: 96,
-            priorityLevel: 'CRITICAL',
-            wasteCategory: 'WASTE_BURNING',
-            status: 'EN_ROUTE',
-            eta: '10 mins',
-          },
-          {
-            sequence: 2,
-            incidentId: 'INC-1024',
-            description: 'Overflowing garbage bin spill near main market entrance',
-            address: 'Market Road, Ward 1',
-            priorityScore: 92,
-            priorityLevel: 'CRITICAL',
-            wasteCategory: 'OVERFLOWING_BIN',
-            status: 'PENDING',
-            eta: '25 mins',
-          },
-          {
-            sequence: 3,
-            incidentId: 'INC-1025',
-            description: 'Roadside dumping pile near station exit',
-            address: 'Station Road, Ward 3',
-            priorityScore: 84,
-            priorityLevel: 'HIGH',
-            wasteCategory: 'ROADSIDE_DUMPING',
-            status: 'PENDING',
-            eta: '42 mins',
-          },
-        ],
-      });
+      // API unavailable — no active route
     } finally {
       setLoading(false);
     }

@@ -21,54 +21,6 @@ export default function Vehicles() {
       setVehicles(list);
     } catch (err) {
       console.error('Could not fetch vehicles', err);
-      // Fallback demo fleet
-      setVehicles([
-        {
-          id: 'veh_1',
-          vehicleCode: 'T101',
-          registrationNumber: 'GJ-01-WW-1001',
-          type: 'Compactor Truck (5T)',
-          capacity: 5000,
-          currentLoad: 2400,
-          currentLocation: { type: 'Point', coordinates: [72.57, 23.02] },
-          depotLocation: { type: 'Point', coordinates: [72.56, 23.01] },
-          status: 'EN_ROUTE',
-          driverId: 'Demo Driver (driver_t101)',
-          activeRouteId: 'R-1001',
-          lastLocationUpdate: new Date().toISOString(),
-          isSimulated: true,
-        },
-        {
-          id: 'veh_2',
-          vehicleCode: 'T102',
-          registrationNumber: 'GJ-01-WW-1002',
-          type: 'Mini Tipper (3T)',
-          capacity: 3000,
-          currentLoad: 1100,
-          currentLocation: { type: 'Point', coordinates: [72.59, 23.04] },
-          depotLocation: { type: 'Point', coordinates: [72.56, 23.01] },
-          status: 'COLLECTING',
-          driverId: 'Driver Officer 2',
-          activeRouteId: 'R-1002',
-          lastLocationUpdate: new Date().toISOString(),
-          isSimulated: true,
-        },
-        {
-          id: 'veh_3',
-          vehicleCode: 'T103',
-          registrationNumber: 'GJ-01-WW-1003',
-          type: 'Secondary Tipper (3T)',
-          capacity: 3000,
-          currentLoad: 0,
-          currentLocation: { type: 'Point', coordinates: [72.56, 23.01] },
-          depotLocation: { type: 'Point', coordinates: [72.56, 23.01] },
-          status: 'AVAILABLE',
-          driverId: 'Standby Driver',
-          activeRouteId: 'None',
-          lastLocationUpdate: new Date().toISOString(),
-          isSimulated: true,
-        },
-      ]);
     } finally {
       setLoading(false);
     }
@@ -86,7 +38,7 @@ export default function Vehicles() {
       fetchVehicles();
       setTimeout(() => setActionAlert(null), 3000);
     } catch {
-      setActionAlert(`📍 Simulated GPS location updated for ${vehicleId} (Demo mode)`);
+      setActionAlert(`Could not update GPS location for ${vehicleId}`);
       setTimeout(() => setActionAlert(null), 3000);
     }
   };
