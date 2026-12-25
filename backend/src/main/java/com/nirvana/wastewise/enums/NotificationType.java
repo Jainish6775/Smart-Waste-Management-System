@@ -9,6 +9,7 @@ public enum NotificationType {
     NEW_CRITICAL_INCIDENT,
     NEW_HOTSPOT,
     VEHICLE_ISSUE,
+    ROUTE_OPTIMIZED,
     ROUTE_REOPTIMIZED,
     NEW_ROUTE,
     ROUTE_UPDATED,
